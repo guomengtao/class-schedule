@@ -1,0 +1,166 @@
+<template>
+  <!--
+    表盘外观 · 功能入口说明页
+    ─────────────────────────────────────────────────────────
+    定位：低频功能的「可发现入口 + 前置条件告知」。
+    手环端物理上无法选相册，真正的选图/选色操作在手机端完成，
+    本页只负责说清：什么条件才能用、怎么操作、传完怎么确认。
+
+    三个必须讲清的点（少一个用户就会以为功能坏了）：
+      ① 前提——必须启用 EV 课程表表盘 + 手机独占连接 + 传输期间不许离开
+      ② 步骤——第 3 步「切一次表盘」是硬要求，必须视觉突出
+      ③ 核实——回执校验一致 ≠ 眼前会变，lua 只在启动时读一次 cfg
+
+    字体统一 26px（ev-six 规范：可读文字 24px 为下限），
+    192×490 与 336×480 共用同一套值，宽屏下偏小但可读，避免双分支维护成本。
+  -->
+  <div class="page">
+    <scroll class="sc" scroll-y="true" bounces="false">
+      <text class="h1">表盘外观</text>
+      <text class="lead">给「EV 课程表」表盘换背景色，或换一张自己的背景图。</text>
+
+      <text class="h2">开始前请确认</text>
+      <div class="item">
+        <text class="dot">·</text>
+        <text class="li">手环上已安装并启用「EV 课程表」表盘</text>
+      </div>
+      <div class="item">
+        <text class="dot">·</text>
+        <text class="li">手机与手环已连接，且此刻没有其他 App 占用连接</text>
+      </div>
+      <div class="item">
+        <text class="dot">·</text>
+        <text class="li">传输过程中请停在本应用界面，息屏或切走会中断</text>
+      </div>
+
+      <text class="h2">怎么做</text>
+      <div class="item">
+        <text class="dot">1</text>
+        <text class="li">在手机端打开表盘外观工具，选一个颜色或一张图片</text>
+      </div>
+      <div class="item">
+        <text class="dot">2</text>
+        <text class="li">图片会自动裁成 192×490，看清预览后再发送</text>
+      </div>
+      <div class="item">
+        <text class="dot hi">3</text>
+        <text class="li hi">发送完成后，在手环上切到别的表盘再切回来</text>
+      </div>
+
+      <text class="h2">传完怎么确认</text>
+      <div class="item">
+        <text class="dot">·</text>
+        <text class="li">手机端提示「校验一致」，代表字节已完整写入表盘</text>
+      </div>
+      <div class="item">
+        <text class="dot">·</text>
+        <text class="li">表盘只在启动时读一次配置，不切表盘背景不会变</text>
+      </div>
+
+      <text class="tip">背景图建议用简洁、大色块的图。照片细节多，体积大，传输更慢。</text>
+
+      <div class="back" onclick="goBack">
+        <text class="back-t">返回</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from "@system.router"
+
+export default {
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+  .page {
+    width: 100%;
+    height: 100%;
+    background-color: #0B0F14;
+  }
+
+  .sc {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .h1 {
+    font-size: 30px;
+    line-height: 38px;
+    color: #E8ECF1;
+    margin-bottom: 8px;
+  }
+
+  .lead {
+    font-size: 22px;
+    line-height: 32px;
+    color: #8A93A0;
+    margin-bottom: 22px;
+  }
+
+  .h2 {
+    font-size: 22px;
+    line-height: 30px;
+    color: #5DCAA5;
+    margin-top: 18px;
+    margin-bottom: 10px;
+  }
+
+  .item {
+    flex-direction: row;
+    margin-bottom: 10px;
+  }
+
+  .dot {
+    width: 26px;
+    font-size: 22px;
+    line-height: 32px;
+    color: #6B7480;
+  }
+
+  .dot.hi {
+    color: #EF9F27;
+  }
+
+  .li {
+    flex: 1;
+    font-size: 22px;
+    line-height: 32px;
+    color: #C6CDD6;
+  }
+
+  .li.hi {
+    color: #EF9F27;
+  }
+
+  .tip {
+    font-size: 20px;
+    line-height: 30px;
+    color: #6B7480;
+    margin-top: 18px;
+  }
+
+  .back {
+    margin-top: 26px;
+    height: 56px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: #2A313B;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .back-t {
+    font-size: 22px;
+    color: #8A93A0;
+  }
+</style>

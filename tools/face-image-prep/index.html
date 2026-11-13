@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表盘背景图预处理 · 192×490</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --line: rgba(0,0,0,.10);
+    --t1: #1c1c1a; --t2: #6b6b66; --t3: #9a9a94;
+    --accent: #1D9E75; --warn: #BA7517; --bad: #A32D2D;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--t1);
+    font: 400 13px/1.6 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  h1 { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+  .sub { color: var(--t2); margin: 0 0 20px; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: minmax(0,1fr) 300px 310px; gap: 16px; align-items: start; }
+  .card { background: var(--card); border: .5px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 13px; font-weight: 500; margin: 0 0 12px; color: var(--t1); }
+  #drop {
+    border: 1px dashed var(--line); border-radius: 10px; padding: 32px 16px;
+    text-align: center; color: var(--t2); cursor: pointer; transition: .15s;
+  }
+  #drop.over { border-color: var(--accent); background: #f0faf6; }
+  #drop p { margin: 0 0 6px; }
+  #drop .hint { font-size: 12px; color: var(--t3); }
+  .stage { display: flex; gap: 16px; justify-content: center; margin-top: 16px; }
+  .phone { background: #000; border-radius: 22px; padding: 10px; box-shadow: 0 0 0 2px #2c2c2a; }
+  canvas#out {
+    display: block; width: 192px; height: 490px; border-radius: 12px;
+    image-rendering: pixelated; background: #000;
+  }
+  .lbl { font-size: 12px; color: var(--t2); text-align: center; margin-top: 6px; }
+  label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 13px; }
+  label.row span { color: var(--t2); }
+  input[type=range] { width: 100%; }
+  select { padding: 3px 6px; border-radius: 6px; border: .5px solid var(--line); background: #fff; color: var(--t1); font: inherit; }
+  input[type=color] { width: 40px; height: 24px; padding: 0; border: .5px solid var(--line); border-radius: 6px; background: none; }
+  input[type=number] { width: 70px; padding: 3px 6px; border-radius: 6px; border: .5px solid var(--line); font: inherit; }
+  .metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 16px 0 8px; }
+  .m { background: #f3f3f1; border-radius: 8px; padding: 10px; }
+  .m .k { font-size: 12px; color: var(--t2); }
+  .m .v { font-size: 19px; font-weight: 500; line-height: 1.35; }
+  .m .v small { font-size: 11px; font-weight: 400; color: var(--t2); }
+  .note { font-size: 12px; color: var(--t3); margin: 8px 0 0; }
+  button.primary {
+    width: 100%; padding: 9px; border-radius: 8px; border: .5px solid var(--accent);
+    background: var(--accent); color: #fff; font: inherit; font-weight: 500; cursor: pointer;
+  }
+  button.primary:disabled { background: #d8d8d4; border-color: #d8d8d4; cursor: not-allowed; }
+  button.ghost {
+    width: 100%; padding: 7px; border-radius: 8px; border: .5px solid var(--line);
+    background: transparent; color: var(--t2); font: inherit; cursor: pointer; margin-top: 8px;
+  }
+  .swatches { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 6px; margin-bottom: 12px; }
+  .sw { aspect-ratio: 1; border-radius: 6px; border: .5px solid var(--line); cursor: pointer; }
+  .sw.on { box-shadow: 0 0 0 2px var(--accent); }
+  code.msg {
+    display: block; background: #f3f3f1; border-radius: 6px; padding: 8px;
+    font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--t1);
+    word-break: break-all; margin-top: 8px;
+  }
+  .flag { font-size: 12px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; display: none; }
+  .flag.show { display: block; }
+  .flag.ok { background: #eaf7f1; color: #0f6e56; }
+  .flag.warn { background: #fdf4e3; color: var(--warn); }
+  .flag.bad { background: #fdecec; color: var(--bad); }
+</style>
+</head>
+<body>
+<h1>表盘背景图预处理</h1>
+<p class="sub">任意图片 → 裁成 192×490 调色板 PNG，上传前就看到真实体积和分片数。</p>
+
+<div class="grid">
+  <div class="card">
+    <h2>1 · 选图</h2>
+    <div id="drop">
+      <p>拖一张图到这里，或点击选择</p>
+      <p class="hint">JPG / PNG / WebP 均可</p>
+    </div>
+    <input id="file" type="file" accept="image/*" hidden>
+    <div class="stage">
+      <div>
+        <div class="phone"><canvas id="out" width="192" height="490"></canvas></div>
+        <div class="lbl">手环实际像素 192×490</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 · 调整</h2>
+    <label class="row"><span>上下位置</span></label>
+    <input id="focus" type="range" min="0" max="100" value="50">
+    <label class="row" style="margin-top:12px"><span>缩放方式</span>
+      <select id="fit"><option value="cover">铺满裁剪</option><option value="contain">完整留边</option></select>
+    </label>
+    <label class="row"><span>留边底色</span><input id="fill" type="color" value="#000000"></label>
+    <label class="row"><span>调色板色数</span>
+      <select id="level">
+        <option value="16">16 色</option>
+        <option value="32">32 色</option>
+        <option value="64" selected>64 色</option>
+        <option value="128">128 色</option>
+        <option value="256">256 色</option>
+      </select>
+    </label>
+    <label class="row"><span>黑白</span><input id="gray" type="checkbox"></label>
+    <label class="row"><span>抖动</span><input id="dither" type="checkbox"></label>
+    <label class="row"><span>每片字节</span><input id="chunk" type="number" value="120" min="32" max="512" step="4"></label>
+    <button class="ghost" id="reset">恢复默认</button>
+  </div>
+
+  <div class="card">
+    <h2>3 · 结果</h2>
+    <div class="metrics">
+      <div class="m"><div class="k">PNG 体积</div><div class="v" id="mBytes">—</div></div>
+      <div class="m"><div class="k">分片数</div><div class="v" id="mChunks">—</div></div>
+      <div class="m"><div class="k">验证通道</div><div class="v" id="mTime">—</div></div>
+    </div>
+    <div class="flag" id="flag"></div>
+    <p class="note">验证通道按实测 67 秒/片估算（adb 模拟打字，不是真实速度）。产品通道走 BLE 直发，参考 3–10 KB/s。</p>
+    <button class="primary" id="dl" disabled>导出 face.png</button>
+
+    <h2 style="margin-top:20px">或者 · 只用纯色背景</h2>
+    <div class="swatches" id="swatches"></div>
+    <code class="msg" id="bgMsg">{"action":"face_bg","color":"0x1E3A52"}</code>
+  </div>
+</div>
+
+<script>
+var W = 192, H = 490;
+var img = null;
+var VERIFY_SEC_PER_CHUNK = 67;
+var $ = function (id) { return document.getElementById(id); };
+var out = $('out'), ctx = out.getContext('2d');
+var lastBuf = null, timer = null;
+
+/* ---------- 绘制 + 量化 ---------- */
+function draw() {
+  if (!img) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = $('fill').value;
+  ctx.fillRect(0, 0, W, H);
+
+  var cover = $('fit').value === 'cover';
+  var s = cover
+    ? Math.max(W / img.naturalWidth, H / img.naturalHeight)
+    : Math.min(W / img.naturalWidth, H / img.naturalHeight);
+  var dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  var ox = (W - dw) / 2;
+  var oy = (H - dh) * ((+$('focus').value) / 100);
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, ox, oy, dw, dh);
+
+  quantize(+$('level').value, $('gray').checked, $('dither').checked);
+  scheduleReport();
+}
+
+function quantize(colors, gray, dither) {
+  var id = ctx.getImageData(0, 0, W, H), d = id.data;
+  var levels = Math.max(2, Math.round(Math.cbrt(colors)));
+  var step = 255 / (levels - 1);
+  var x, y, i, r, g, b, qr, qg, qb, er, eg, eb;
+
+  function add(px, py, er, eg, eb, w) {
+    if (px < 0 || px >= W || py < 0 || py >= H) return;
+    var j = (py * W + px) * 4;
+    d[j] += er * w; d[j + 1] += eg * w; d[j + 2] += eb * w;
+  }
+
+  for (y = 0; y < H; y++) {
+    for (x = 0; x < W; x++) {
+      i = (y * W + x) * 4;
+      r = d[i]; g = d[i + 1]; b = d[i + 2];
+      if (gray) { r = g = b = 0.299 * r + 0.587 * g + 0.114 * b; }
+      qr = Math.round(r / step) * step;
+      qg = Math.round(g / step) * step;
+      qb = Math.round(b / step) * step;
+      if (dither) {
+        er = r - qr; eg = g - qg; eb = b - qb;
+        add(x + 1, y, er, eg, eb, 7 / 16);
+        add(x - 1, y + 1, er, eg, eb, 3 / 16);
+        add(x, y + 1, er, eg, eb, 5 / 16);
+        add(x + 1, y + 1, er, eg, eb, 1 / 16);
+      }
+      d[i] = qr; d[i + 1] = qg; d[i + 2] = qb; d[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+/* ---------- 索引色 PNG 编码 ---------- */
+var CRC_TABLE = (function () {
+  var t = new Uint32Array(256), c, n, k;
+  for (n = 0; n < 256; n++) {
+    c = n;
+    for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function adler32(buf) {
+  var a = 1, b = 0, i, n = buf.length;
+  for (i = 0; i < n; i++) { a = (a + buf[i]) % 65521; b = (b + a) % 65521; }
+  return ((b << 16) | a) >>> 0;
+}
+
+function chunk(type, data) {
+  var out = new Uint8Array(12 + data.length);
+  var dv = new DataView(out.buffer);
+  dv.setUint32(0, data.length);
+  for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(data, 8);
+  var forCrc = out.subarray(4, 8 + data.length);
+  dv.setUint32(8 + data.length, crc32(forCrc));
+  return out;
+}
+
+// zlib 封装的 deflate（PNG IDAT 要求）
+function zlibWrap(raw) {
+  if (typeof CompressionStream === 'function') {
+    var cs = new CompressionStream('deflate');
+    var w = cs.writable.getWriter();
+    w.write(raw); w.close();
+    return new Response(cs.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  // 兜底：stored 块
+  var blocks = [], pos = 0, CH = 65535;
+  while (pos < raw.length) {
+    var len = Math.min(CH, raw.length - pos);
+    var head = new Uint8Array(5);
+    head[0] = pos + len >= raw.length ? 1 : 0;
+    head[1] = len & 0xFF; head[2] = len >>> 8;
+    head[3] = (~len) & 0xFF; head[4] = ((~len) >>> 8) & 0xFF;
+    blocks.push(head, raw.subarray(pos, pos + len));
+    pos += len;
+  }
+  var bodyLen = blocks.reduce(function (a, b) { return a + b.length; }, 0);
+  var z = new Uint8Array(2 + bodyLen + 4);
+  z[0] = 0x78; z[1] = 0x01;
+  var off = 2;
+  blocks.forEach(function (b) { z.set(b, off); off += b.length; });
+  new DataView(z.buffer).setUint32(off, adler32(raw));
+  return Promise.resolve(z);
+}
+
+function encodePNG8(rgba, maxColors) {
+  var i, px, key, n = W * H;
+  var map = new Map(), palette = [];
+
+  for (i = 0; i < n; i++) {
+    px = i * 4;
+    key = (rgba[px] << 16) | (rgba[px + 1] << 8) | rgba[px + 2];
+    if (!map.has(key)) {
+      if (palette.length < 256) { map.set(key, palette.length); palette.push(key); }
+      else { map.set(key, -1); }
+    }
+  }
+  // 超出 256 色时退化为最近色映射
+  var overflow = palette.length === 256 && map.size > 256;
+
+  var idx = new Uint8Array(n + H);
+  for (var y = 0; y < H; y++) {
+    idx[y * (W + 1)] = 0;
+    for (var x = 0; x < W; x++) {
+      px = (y * W + x) * 4;
+      key = (rgba[px] << 16) | (rgba[px + 1] << 8) | rgba[px + 2];
+      var v = map.get(key);
+      if (v === undefined || v < 0) {
+        var br = 0, bd = 1e9, r = rgba[px], g = rgba[px + 1], b = rgba[px + 2];
+        for (var k = 0; k < palette.length; k++) {
+          var p = palette[k];
+          var dr = (p >> 16) - r, dg = ((p >> 8) & 255) - g, db = (p & 255) - b;
+          var dd = dr * dr + dg * dg + db * db;
+          if (dd < bd) { bd = dd; br = k; }
+        }
+        v = br;
+      }
+      idx[y * (W + 1) + 1 + x] = v;
+    }
+  }
+
+  var plte = new Uint8Array(palette.length * 3);
+  palette.forEach(function (p, j) {
+    plte[j * 3] = (p >> 16) & 255; plte[j * 3 + 1] = (p >> 8) & 255; plte[j * 3 + 2] = p & 255;
+  });
+
+  var ihdr = new Uint8Array(13);
+  var dv = new DataView(ihdr.buffer);
+  dv.setUint32(0, W); dv.setUint32(4, H);
+  ihdr[8] = 8; ihdr[9] = 3; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+
+  return zlibWrap(idx).then(function (idat) {
+    var sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    var parts = [sig, chunk('IHDR', ihdr), chunk('PLTE', plte), chunk('IDAT', idat), chunk('IEND', new Uint8Array(0))];
+    var total = parts.reduce(function (a, b) { return a + b.length; }, 0);
+    var png = new Uint8Array(total), off = 0;
+    parts.forEach(function (p) { png.set(p, off); off += p.length; });
+    return { png: png, colors: palette.length, overflow: overflow };
+  });
+}
+
+/* ---------- 报告 ---------- */
+function scheduleReport() {
+  clearTimeout(timer);
+  timer = setTimeout(report, 60);
+}
+
+function report() {
+  var data = ctx.getImageData(0, 0, W, H).data;
+  encodePNG8(data, +$('level').value).then(function (r) {
+    lastBuf = r.png;
+    var bytes = r.png.length;
+    var chunkBytes = Math.max(32, +$('chunk').value || 120);
+    var chunks = Math.ceil(bytes / chunkBytes);
+    var secs = chunks * VERIFY_SEC_PER_CHUNK;
+
+    $('mBytes').innerHTML = (bytes / 1024).toFixed(1) + ' <small>KB</small>';
+    $('mChunks').innerHTML = chunks + ' <small>片</small>';
+    $('mTime').innerHTML = secs < 90 ? Math.round(secs) + ' <small>秒</small>' : Math.round(secs / 60) + ' <small>分</small>';
+    $('dl').disabled = false;
+
+    var f = $('flag');
+    f.className = 'flag show';
+    if (bytes <= 4096) { f.classList.add('ok'); f.textContent = bytes + ' 字节 / ' + chunks + ' 片，验证通道约 ' + Math.round(secs) + ' 秒。'; }
+    else if (bytes <= 16384) { f.classList.add('ok'); f.textContent = bytes + ' 字节 / ' + chunks + ' 片，产品通道预计 2–5 秒。'; }
+    else if (bytes <= 40960) { f.classList.add('warn'); f.textContent = bytes + ' 字节 / ' + chunks + ' 片，偏大；建议降色数或关闭抖动。'; }
+    else { f.classList.add('bad'); f.textContent = bytes + ' 字节 / ' + chunks + ' 片，过大；请降到 16–32 色并关闭抖动。'; }
+  }).catch(function (e) {
+    var f = $('flag');
+    f.className = 'flag show bad';
+    f.textContent = '编码失败：' + e;
+  });
+}
+
+/* ---------- 交互 ---------- */
+function loadFile(file) {
+  if (!file || !/^image\//.test(file.type)) return;
+  var rd = new FileReader();
+  rd.onload = function (e) {
+    var im = new Image();
+    im.onload = function () { img = im; draw(); };
+    im.src = e.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+$('drop').addEventListener('click', function () { $('file').click(); });
+$('file').addEventListener('change', function (e) { loadFile(e.target.files[0]); });
+['dragenter', 'dragover'].forEach(function (t) {
+  $('drop').addEventListener(t, function (e) { e.preventDefault(); $('drop').classList.add('over'); });
+});
+['dragleave', 'drop'].forEach(function (t) {
+  $('drop').addEventListener(t, function (e) { e.preventDefault(); $('drop').classList.remove('over'); });
+});
+$('drop').addEventListener('drop', function (e) {
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+['focus', 'fit', 'fill', 'level', 'gray', 'dither'].forEach(function (id) {
+  $(id).addEventListener('input', draw);
+});
+$('chunk').addEventListener('input', function () { if (img) report(); });
+$('reset').addEventListener('click', function () {
+  $('focus').value = 50; $('fit').value = 'cover'; $('fill').value = '#000000';
+  $('level').value = '64'; $('gray').checked = false; $('dither').checked = false;
+  $('chunk').value = 120;
+  if (img) draw();
+});
+
+$('dl').addEventListener('click', function () {
+  if (!lastBuf) return;
+  var blob = new Blob([lastBuf], { type: 'image/png' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'face.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+});
+
+var PALETTE = ['#000000', '#1E3A52', '#534AB7', '#D85A30', '#E24B4A', '#1D9E75', '#378ADD', '#FFFFFF'];
+var swWrap = $('swatches');
+PALETTE.forEach(function (c, idx) {
+  var d = document.createElement('div');
+  d.className = 'sw' + (idx === 1 ? ' on' : '');
+  d.style.background = c;
+  d.title = c;
+  d.addEventListener('click', function () {
+    [].forEach.call(swWrap.children, function (n) { n.classList.remove('on'); });
+    d.classList.add('on');
+    $('bgMsg').textContent = '{"action":"face_bg","color":"0x' + c.replace('#', '').toUpperCase() + '"}';
+  });
+  swWrap.appendChild(d);
+});
+</script>
+</body>
+</html>
