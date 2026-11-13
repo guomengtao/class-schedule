@@ -203,11 +203,11 @@ function syncHandleFaceBg(connect, msg) {
 var FACE_IMG = { hex: "", size: 0, chunks: 0 }
 
 function faceHexToBuf(hex) {
+  // @system.file.writeArrayBuffer 的 buffer 参数要求 Uint8Array（不是 ArrayBuffer）
   var n = hex.length >> 1
-  var buf = new ArrayBuffer(n)
-  var u8 = new Uint8Array(buf)
+  var u8 = new Uint8Array(n)
   for (var i = 0; i < n; i++) u8[i] = parseInt(hex.substr(i * 2, 2), 16)
-  return buf
+  return u8
 }
 
 function syncHandleFaceImgStart(connect, msg) {
@@ -242,8 +242,6 @@ function syncHandleFaceImgEnd(connect, msg) {
     file.writeArrayBuffer({
       uri: uri,
       buffer: buf,
-      data: buf,
-      arrayBuffer: buf,
       success: function () {
         var cfgBody = "bg_mode=image\n"
         try {
