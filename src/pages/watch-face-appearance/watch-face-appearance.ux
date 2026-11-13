@@ -11,8 +11,10 @@
       ② 步骤——第 3 步「切一次表盘」是硬要求，必须视觉突出
       ③ 核实——回执校验一致 ≠ 眼前会变，lua 只在启动时读一次 cfg
 
-    字体统一 26px（ev-six 规范：可读文字 24px 为下限），
-    192×490 与 336×480 共用同一套值，宽屏下偏小但可读，避免双分支维护成本。
+    2026-11-13 实测教训（模拟器 xiaomi_band-11000 / 192x490）：
+      初版用「dot 列 + 内容列」两个 text 并排做条目，Vela 下 flex 不成立，
+      导致内容列继承了 dot 的橙色、每行只剩 6-7 个字且右侧被裁切。
+      改为单 text + 行首符号，颜色与换行才正常。勿再改回双列结构。
   -->
   <div class="page">
     <scroll class="sc" scroll-y="true" bounces="false">
@@ -20,42 +22,18 @@
       <text class="lead">给「EV 课程表」表盘换背景色，或换一张自己的背景图。</text>
 
       <text class="h2">开始前请确认</text>
-      <div class="item">
-        <text class="dot">·</text>
-        <text class="li">手环上已安装并启用「EV 课程表」表盘</text>
-      </div>
-      <div class="item">
-        <text class="dot">·</text>
-        <text class="li">手机与手环已连接，且此刻没有其他 App 占用连接</text>
-      </div>
-      <div class="item">
-        <text class="dot">·</text>
-        <text class="li">传输过程中请停在本应用界面，息屏或切走会中断</text>
-      </div>
+      <text class="li">· 手环上已安装并启用「EV 课程表」表盘</text>
+      <text class="li">· 手机与手环已连接，且此刻没有其他 App 占用连接</text>
+      <text class="li">· 传输时请停在手环本应用界面，息屏或切走会中断</text>
 
       <text class="h2">怎么做</text>
-      <div class="item">
-        <text class="dot">1</text>
-        <text class="li">在手机端打开表盘外观工具，选一个颜色或一张图片</text>
-      </div>
-      <div class="item">
-        <text class="dot">2</text>
-        <text class="li">图片会自动裁成 192×490，看清预览后再发送</text>
-      </div>
-      <div class="item">
-        <text class="dot hi">3</text>
-        <text class="li hi">发送完成后，在手环上切到别的表盘再切回来</text>
-      </div>
+      <text class="li">1 手机端打开表盘外观工具，选颜色或选图</text>
+      <text class="li">2 图片会自动裁成 192×490，确认预览后发送</text>
+      <text class="lihi">3 发送完成后，在手环上切到别的表盘再切回来</text>
 
       <text class="h2">传完怎么确认</text>
-      <div class="item">
-        <text class="dot">·</text>
-        <text class="li">手机端提示「校验一致」，代表字节已完整写入表盘</text>
-      </div>
-      <div class="item">
-        <text class="dot">·</text>
-        <text class="li">表盘只在启动时读一次配置，不切表盘背景不会变</text>
-      </div>
+      <text class="li">· 手机端提示「校验一致」，代表字节已完整写入</text>
+      <text class="li">· 表盘只在启动时读一次配置，不切表盘背景不会变</text>
 
       <text class="tip">背景图建议用简洁、大色块的图。照片细节多，体积大，传输更慢。</text>
 
@@ -87,72 +65,61 @@ export default {
     width: 100%;
     height: 100%;
     flex-direction: column;
-    padding-left: 16px;
-    padding-right: 16px;
-    padding-top: 20px;
-    padding-bottom: 20px;
+    padding-left: 14px;
+    padding-right: 14px;
+    padding-top: 16px;
+    padding-bottom: 16px;
   }
 
   .h1 {
-    font-size: 30px;
-    line-height: 38px;
+    font-size: 28px;
+    line-height: 36px;
     color: #E8ECF1;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .lead {
-    font-size: 22px;
-    line-height: 32px;
+    font-size: 20px;
+    line-height: 30px;
     color: #8A93A0;
-    margin-bottom: 22px;
+    margin-bottom: 16px;
   }
 
   .h2 {
-    font-size: 22px;
+    font-size: 20px;
     line-height: 30px;
     color: #5DCAA5;
-    margin-top: 18px;
-    margin-bottom: 10px;
-  }
-
-  .item {
-    flex-direction: row;
-    margin-bottom: 10px;
-  }
-
-  .dot {
-    width: 26px;
-    font-size: 22px;
-    line-height: 32px;
-    color: #6B7480;
-  }
-
-  .dot.hi {
-    color: #EF9F27;
+    margin-top: 14px;
+    margin-bottom: 6px;
   }
 
   .li {
-    flex: 1;
-    font-size: 22px;
-    line-height: 32px;
+    font-size: 20px;
+    line-height: 31px;
     color: #C6CDD6;
+    margin-bottom: 6px;
   }
 
-  .li.hi {
+  /* 2026-11-13 实测：Vela 不支持 `.li.hi` 复合类选择器，样式被静默忽略（第3步未变橙）。
+     必须写成独立单类，且属性写全（无法从 .li 继承）。 */
+  .lihi {
+    font-size: 20px;
+    line-height: 31px;
+    margin-bottom: 6px;
     color: #EF9F27;
   }
 
   .tip {
-    font-size: 20px;
-    line-height: 30px;
+    font-size: 18px;
+    line-height: 28px;
     color: #6B7480;
-    margin-top: 18px;
+    margin-top: 16px;
   }
 
   .back {
-    margin-top: 26px;
-    height: 56px;
-    border-radius: 12px;
+    margin-top: 20px;
+    height: 52px;
+    border-radius: 10px;
     border-width: 1px;
     border-color: #2A313B;
     justify-content: center;
@@ -160,7 +127,7 @@ export default {
   }
 
   .back-t {
-    font-size: 22px;
+    font-size: 20px;
     color: #8A93A0;
   }
 </style>
