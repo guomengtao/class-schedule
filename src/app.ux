@@ -163,35 +163,80 @@ function syncReply(connect, payload) {
 // 写 cfg.txt（逐行 key=value），表盘 faces/class 启动时读取；点亮屏幕不会重读 cfg，
 // 所以发完这条要切走表盘再切回来（或重启）才看到变色 —— 热重载留到后续做。
 // 与 database.js 导出 class.txt 同策略：主 URI 回执，ev/ 子目录备用静默写。
+// 把 updates 合并进原有 cfg 文本：命中的 key 就地替换，未命中的行原样保留，
+// 新增的 key 追加到末尾。旧的写法是整份覆盖，会把前景三色和组件开关冲回默认值。
+function cfgMergeText(oldText, updates) {
+  var lines = String(oldText || "").split("\n")
+  var done = {}
+  var out = []
+  for (var i = 0; i < lines.length; i++) {
+    var ln = lines[i]
+    var eq = ln.indexOf("=")
+    if (eq > 0) {
+      var k = ln.substring(0, eq).trim()
+      if (updates.hasOwnProperty(k)) {
+        if (!done[k]) { out.push(k + "=" + updates[k]); done[k] = 1 }
+        continue
+      }
+    }
+    out.push(ln)
+  }
+  for (var key in updates) {
+    if (updates.hasOwnProperty(key) && !done[key]) out.push(key + "=" + updates[key])
+  }
+  var s = out.join("\n")
+  if (s.length && s.charAt(s.length - 1) !== "\n") s += "\n"
+  return s
+}
+
+// 读原 cfg → 只改指定行 → 主路径 + ev/ 备用路径双写。读不到时按"只含更新项"写。
+// done(text) 一定会被调用一次（readText 若既无 success 也无 fail，由 2.5s 兜底触发）。
+function writeCfgMerged(updates, done) {
+  var file = require("@system.file")
+  var fired = false
+  function finish(oldText) {
+    if (fired) return
+    fired = true
+    var nb = cfgMergeText(oldText, updates)
+    var okMain = false
+    try {
+      file.writeText({
+        uri: "internal://files/cfg.txt",
+        text: nb,
+        success: function () { okMain = true },
+        fail: function (data, code) { dlog("[CFG] main write fail code=" + code) }
+      })
+    } catch (e) { dlog("[CFG] main write exception " + e) }
+    try { file.writeText({ uri: "internal://files/ev/cfg.txt", text: nb }) } catch (e) {}
+    dlog("[CFG] merged " + Object.keys(updates).join(",") + " okMain=" + okMain + " len=" + nb.length)
+    if (done) done(nb)
+  }
+  try {
+    file.readText({
+      uri: "internal://files/cfg.txt",
+      success: function (data) { finish((data && data.text) || "") },
+      fail: function () { finish("") }
+    })
+  } catch (e) { finish("") }
+  setTimeout(function () { if (!fired) finish("") }, 2500)
+}
+
 function syncHandleFaceBg(connect, msg) {
   var color = String(msg.color || "")
   if (!/^0[xX][0-9a-fA-F]{6}$/.test(color)) {
     syncReply(connect, { ok: false, action: "face_bg", reason: "color must be 0xRRGGBB" })
     return
   }
-  var body = "bg_mode=solid\nbg_color1=" + color + "\n"
-  var file = require("@system.file")
-  var mainUri = "internal://files/cfg.txt"
   try {
-    file.writeText({
-      uri: mainUri,
-      text: body,
-      success: function () {
-        dlog("[FACE_BG] wrote " + mainUri + " color=" + color)
-        syncReply(connect, { ok: true, action: "face_bg", color: color, uri: mainUri, ts: Date.now() })
-      },
-      fail: function (data, code) {
-        dlog("[FACE_BG] write failed code=" + code)
-        syncReply(connect, { ok: false, action: "face_bg", reason: "write fail:" + code })
-      }
+    writeCfgMerged({ bg_mode: "solid", bg_color1: color }, function () {
+      syncReply(connect, {
+        ok: true, action: "face_bg", color: color,
+        uri: "internal://files/cfg.txt", merged: true, ts: Date.now()
+      })
     })
   } catch (e) {
     syncReply(connect, { ok: false, action: "face_bg", reason: "exception:" + e })
   }
-  // 部分实现把 files 分区落在 ev/ 子目录，备用路径同步写一份，失败不影响主路径
-  try {
-    file.writeText({ uri: "internal://files/ev/cfg.txt", text: body })
-  } catch (e) {}
 }
 
 // ===== 表盘背景图传输（手机 → 手环，hex 分片）=====
@@ -243,17 +288,17 @@ function syncHandleFaceImgEnd(connect, msg) {
       uri: uri,
       buffer: buf,
       success: function () {
-        var cfgBody = "bg_mode=image\n"
-        try {
-          file.writeText({ uri: "internal://files/cfg.txt", text: cfgBody })
-          file.writeText({ uri: "internal://files/ev/cfg.txt", text: cfgBody })
-        } catch (e) {}
-        dlog("[FACE_IMG] wrote " + uri + " bytes=" + (hex.length / 2) + " chunks=" + FACE_IMG.chunks)
-        syncReply(connect, {
-          ok: true, action: "face_img_end", bytes: hex.length / 2,
-          chunks: FACE_IMG.chunks, uri: uri, cfg: "bg_mode=image", ts: Date.now()
-        })
+        var bytes = hex.length / 2
+        var chunks = FACE_IMG.chunks
         FACE_IMG = { hex: "", size: 0, chunks: 0 }
+        // 只改 bg_mode 一行，前景色 / 组件开关等其余配置原样保留
+        writeCfgMerged({ bg_mode: "image" }, function () {
+          dlog("[FACE_IMG] wrote " + uri + " bytes=" + bytes + " chunks=" + chunks)
+          syncReply(connect, {
+            ok: true, action: "face_img_end", bytes: bytes, chunks: chunks,
+            uri: uri, cfg: "bg_mode=image", merged: true, ts: Date.now()
+          })
+        })
       },
       fail: function (data, code) {
         dlog("[FACE_IMG] writeArrayBuffer fail code=" + code)
