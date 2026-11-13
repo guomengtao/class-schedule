@@ -40,6 +40,7 @@ try {
 //   { "action": "list_schedules" }          请求课程表清单（names + current）
 //   { "action": "get_device_id" }           索取设备ID（APK 拿不到，激活用）
 //   { "action": "activate", "code": "18位" } 一键激活（本地校验 + 落库 auth_data）
+//   { "action": "face_bg", "color": "0x1E3A52" } 表盘背景色最小测试（写 cfg.txt）
 //   直接发课表数据（无 action，按导入处理，兼容已对接格式）
 // 手环 → 插件：
 //   { "ok": true, "count": N }                          导入回包
@@ -155,6 +156,42 @@ function syncReply(connect, payload) {
   } catch (e) {
     dlog("[SYNC-TX] reply failed: " + e)
   }
+}
+
+// ===== 表盘背景色最小测试（手机 → 手环）=====
+// 报文：{"action":"face_bg","color":"0x1E3A52"}
+// 写 cfg.txt（逐行 key=value），表盘 faces/class 启动时读取；点亮屏幕不会重读 cfg，
+// 所以发完这条要切走表盘再切回来（或重启）才看到变色 —— 热重载留到后续做。
+// 与 database.js 导出 class.txt 同策略：主 URI 回执，ev/ 子目录备用静默写。
+function syncHandleFaceBg(connect, msg) {
+  var color = String(msg.color || "")
+  if (!/^0[xX][0-9a-fA-F]{6}$/.test(color)) {
+    syncReply(connect, { ok: false, action: "face_bg", reason: "color must be 0xRRGGBB" })
+    return
+  }
+  var body = "bg_mode=solid\nbg_color1=" + color + "\n"
+  var file = require("@system.file")
+  var mainUri = "internal://files/cfg.txt"
+  try {
+    file.writeText({
+      uri: mainUri,
+      text: body,
+      success: function () {
+        dlog("[FACE_BG] wrote " + mainUri + " color=" + color)
+        syncReply(connect, { ok: true, action: "face_bg", color: color, uri: mainUri, ts: Date.now() })
+      },
+      fail: function (data, code) {
+        dlog("[FACE_BG] write failed code=" + code)
+        syncReply(connect, { ok: false, action: "face_bg", reason: "write fail:" + code })
+      }
+    })
+  } catch (e) {
+    syncReply(connect, { ok: false, action: "face_bg", reason: "exception:" + e })
+  }
+  // 部分实现把 files 分区落在 ev/ 子目录，备用路径同步写一份，失败不影响主路径
+  try {
+    file.writeText({ uri: "internal://files/ev/cfg.txt", text: body })
+  } catch (e) {}
 }
 
 // ===== 聊天：收（手机 → 手环）=====
@@ -1098,6 +1135,11 @@ function initSyncReceiver() {
       })
     }
 
+    if (parsed.action === "face_bg") {
+      // 表盘背景色最小测试：写 cfg.txt 并回执（DebugActivity 发自定义 JSON 即可触发）
+      syncHandleFaceBg(connect, parsed)
+      return
+    }
     if (parsed.action === "ping") {
       // 通道探针：同步立即回，最快往返；联调第一步用它判定通道是否双向通
       var pv = syncCollectVersion()
