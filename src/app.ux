@@ -245,7 +245,9 @@ function syncHandleFaceBg(connect, msg) {
 //   {"action":"face_img_chunk","seq":<n>,"data":"<hex>"}
 //   {"action":"face_img_end"}
 // 落盘 internal://files/bg.png = 表盘 BG_DIRS[0]，表盘侧 v1.0.23 已支持 bg_mode=image 读取
-var FACE_IMG = { hex: "", size: 0, chunks: 0 }
+// 按 seq 索引存放，天然去重：手机端重传同一片不会污染数据，
+// 同时能算出缺哪几片，end 时做完整性校验（旧版是字符串追加，丢一片就整张图错位）
+var FACE_IMG = { parts: {}, got: 0, last: 0, size: 0 }
 
 function faceHexToBuf(hex) {
   // @system.file.writeArrayBuffer 的 buffer 参数要求 Uint8Array（不是 ArrayBuffer）
@@ -255,8 +257,16 @@ function faceHexToBuf(hex) {
   return u8
 }
 
+function faceImgHexLen() {
+  var t = 0
+  for (var k in FACE_IMG.parts) {
+    if (FACE_IMG.parts.hasOwnProperty(k)) t += FACE_IMG.parts[k].length
+  }
+  return t
+}
+
 function syncHandleFaceImgStart(connect, msg) {
-  FACE_IMG = { hex: "", size: Number(msg.size) || 0, chunks: 0 }
+  FACE_IMG = { parts: {}, got: 0, last: 0, size: Number(msg.size) || 0 }
   syncReply(connect, { ok: true, action: "face_img_start", size: FACE_IMG.size, ts: Date.now() })
 }
 
@@ -266,37 +276,60 @@ function syncHandleFaceImgChunk(connect, msg) {
     syncReply(connect, { ok: false, action: "face_img_chunk", reason: "bad hex, len=" + data.length })
     return
   }
-  FACE_IMG.hex += data
-  FACE_IMG.chunks++
+  var seq = Number(msg.seq) || (FACE_IMG.last + 1)
+  var dup = FACE_IMG.parts.hasOwnProperty(seq)
+  if (!dup) {
+    FACE_IMG.parts[seq] = data
+    FACE_IMG.got++
+  }
+  if (seq > FACE_IMG.last) FACE_IMG.last = seq
   syncReply(connect, {
-    ok: true, action: "face_img_chunk", seq: Number(msg.seq) || 0,
-    n: FACE_IMG.chunks, hexLen: FACE_IMG.hex.length, ts: Date.now()
+    ok: true, action: "face_img_chunk", seq: seq, dup: dup,
+    got: FACE_IMG.got, last: FACE_IMG.last,
+    hexLen: faceImgHexLen(), ts: Date.now()
   })
 }
 
 function syncHandleFaceImgEnd(connect, msg) {
   var file = require("@system.file")
   var uri = "internal://files/bg.png"
-  var hex = FACE_IMG.hex
-  var buf = faceHexToBuf(hex)
+  // 按 seq 1..last 顺序拼接，缺口直接报出来，不写坏文件
+  var hex = ""
+  var missing = []
+  for (var i = 1; i <= FACE_IMG.last; i++) {
+    if (FACE_IMG.parts.hasOwnProperty(i)) hex += FACE_IMG.parts[i]
+    else missing.push(i)
+  }
   if (!hex) {
     syncReply(connect, { ok: false, action: "face_img_end", reason: "empty buffer" })
     return
   }
+  if (missing.length) {
+    FACE_IMG.parts = {}
+    FACE_IMG.got = 0
+    FACE_IMG.last = 0
+    syncReply(connect, {
+      ok: false, action: "face_img_end", reason: "missing chunks",
+      missing: missing, hexLen: hex.length, ts: Date.now()
+    })
+    return
+  }
+  var bytes = hex.length / 2
+  var gotChunks = FACE_IMG.got
+  var sizeMatch = (!FACE_IMG.size || FACE_IMG.size === bytes)
+  var buf = faceHexToBuf(hex)
   try {
     file.writeArrayBuffer({
       uri: uri,
       buffer: buf,
       success: function () {
-        var bytes = hex.length / 2
-        var chunks = FACE_IMG.chunks
-        FACE_IMG = { hex: "", size: 0, chunks: 0 }
+        FACE_IMG = { parts: {}, got: 0, last: 0, size: 0 }
         // 只改 bg_mode 一行，前景色 / 组件开关等其余配置原样保留
         writeCfgMerged({ bg_mode: "image" }, function () {
-          dlog("[FACE_IMG] wrote " + uri + " bytes=" + bytes + " chunks=" + chunks)
+          dlog("[FACE_IMG] wrote " + uri + " bytes=" + bytes + " chunks=" + gotChunks)
           syncReply(connect, {
-            ok: true, action: "face_img_end", bytes: bytes, chunks: chunks,
-            uri: uri, cfg: "bg_mode=image", merged: true, ts: Date.now()
+            ok: true, action: "face_img_end", bytes: bytes, chunks: gotChunks,
+            sizeMatch: sizeMatch, uri: uri, cfg: "bg_mode=image", merged: true, ts: Date.now()
           })
         })
       },
