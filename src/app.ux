@@ -194,6 +194,75 @@ function syncHandleFaceBg(connect, msg) {
   } catch (e) {}
 }
 
+// ===== 表盘背景图传输（手机 → 手环，hex 分片）=====
+// 三段式：start 重置缓冲 → chunk 若干片追加 → end 拼接写盘并切图片模式
+//   {"action":"face_img_start","size":<总字节>}
+//   {"action":"face_img_chunk","seq":<n>,"data":"<hex>"}
+//   {"action":"face_img_end"}
+// 落盘 internal://files/bg.png = 表盘 BG_DIRS[0]，表盘侧 v1.0.23 已支持 bg_mode=image 读取
+var FACE_IMG = { hex: "", size: 0, chunks: 0 }
+
+function faceHexToBuf(hex) {
+  var n = hex.length >> 1
+  var u8 = new Uint8Array(n)
+  for (var i = 0; i < n; i++) u8[i] = parseInt(hex.substr(i * 2, 2), 16)
+  return u8.buffer
+}
+
+function syncHandleFaceImgStart(connect, msg) {
+  FACE_IMG = { hex: "", size: Number(msg.size) || 0, chunks: 0 }
+  syncReply(connect, { ok: true, action: "face_img_start", size: FACE_IMG.size, ts: Date.now() })
+}
+
+function syncHandleFaceImgChunk(connect, msg) {
+  var data = String(msg.data || "")
+  if (!/^[0-9a-fA-F]+$/.test(data) || data.length % 2 !== 0) {
+    syncReply(connect, { ok: false, action: "face_img_chunk", reason: "bad hex, len=" + data.length })
+    return
+  }
+  FACE_IMG.hex += data
+  FACE_IMG.chunks++
+  syncReply(connect, {
+    ok: true, action: "face_img_chunk", seq: Number(msg.seq) || 0,
+    n: FACE_IMG.chunks, hexLen: FACE_IMG.hex.length, ts: Date.now()
+  })
+}
+
+function syncHandleFaceImgEnd(connect, msg) {
+  var file = require("@system.file")
+  var uri = "internal://files/bg.png"
+  var hex = FACE_IMG.hex
+  if (!hex) {
+    syncReply(connect, { ok: false, action: "face_img_end", reason: "empty buffer" })
+    return
+  }
+  try {
+    file.writeArrayBuffer({
+      uri: uri,
+      buffer: faceHexToBuf(hex),
+      success: function () {
+        var cfgBody = "bg_mode=image\n"
+        try {
+          file.writeText({ uri: "internal://files/cfg.txt", text: cfgBody })
+          file.writeText({ uri: "internal://files/ev/cfg.txt", text: cfgBody })
+        } catch (e) {}
+        dlog("[FACE_IMG] wrote " + uri + " bytes=" + (hex.length / 2) + " chunks=" + FACE_IMG.chunks)
+        syncReply(connect, {
+          ok: true, action: "face_img_end", bytes: hex.length / 2,
+          chunks: FACE_IMG.chunks, uri: uri, cfg: "bg_mode=image", ts: Date.now()
+        })
+        FACE_IMG = { hex: "", size: 0, chunks: 0 }
+      },
+      fail: function (data, code) {
+        dlog("[FACE_IMG] writeArrayBuffer fail code=" + code)
+        syncReply(connect, { ok: false, action: "face_img_end", reason: "write fail:" + code })
+      }
+    })
+  } catch (e) {
+    syncReply(connect, { ok: false, action: "face_img_end", reason: "exception:" + e })
+  }
+}
+
 // ===== 聊天：收（手机 → 手环）=====
 // 消息存进 ev_chat_inbox（聊天页读取），同时长震动提醒，并回送达确认。
 function syncHandleChatIncoming(connect, msg) {
@@ -1138,6 +1207,18 @@ function initSyncReceiver() {
     if (parsed.action === "face_bg") {
       // 表盘背景色最小测试：写 cfg.txt 并回执（DebugActivity 发自定义 JSON 即可触发）
       syncHandleFaceBg(connect, parsed)
+      return
+    }
+    if (parsed.action === "face_img_start") {
+      syncHandleFaceImgStart(connect, parsed)
+      return
+    }
+    if (parsed.action === "face_img_chunk") {
+      syncHandleFaceImgChunk(connect, parsed)
+      return
+    }
+    if (parsed.action === "face_img_end") {
+      syncHandleFaceImgEnd(connect, parsed)
       return
     }
     if (parsed.action === "ping") {
