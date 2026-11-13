@@ -14,7 +14,7 @@
     "prebuild": "npm run clean && node scripts/bump-version.js",
     "build": "node scripts/build.js && node scripts/relaunch.js",
     "build:dev": "npm run clean && aiot build",
-    "prerelease": "node scripts/bump-version.js",
+    "prerelease": "npm run clean && node scripts/bump-version.js",
     "release": "find ../.temp_class-schedule -type f -delete 2>/dev/null || true; aiot release --enable-jsc && node scripts/rename-rpk.js",
     "relaunch": "node scripts/relaunch.js",
     "test": "node test/two-builtin-schedules.test.js && node test/reset-rotation.test.js && node test/schedule-manager.test.js && node test/message-inbox.test.js && node test/sync-notify.test.js && node test/reply-phrases.test.js && node test/schedule-panel.test.js",
