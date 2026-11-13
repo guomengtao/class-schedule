@@ -204,9 +204,10 @@ var FACE_IMG = { hex: "", size: 0, chunks: 0 }
 
 function faceHexToBuf(hex) {
   var n = hex.length >> 1
-  var u8 = new Uint8Array(n)
+  var buf = new ArrayBuffer(n)
+  var u8 = new Uint8Array(buf)
   for (var i = 0; i < n; i++) u8[i] = parseInt(hex.substr(i * 2, 2), 16)
-  return u8.buffer
+  return buf
 }
 
 function syncHandleFaceImgStart(connect, msg) {
@@ -232,6 +233,7 @@ function syncHandleFaceImgEnd(connect, msg) {
   var file = require("@system.file")
   var uri = "internal://files/bg.png"
   var hex = FACE_IMG.hex
+  var buf = faceHexToBuf(hex)
   if (!hex) {
     syncReply(connect, { ok: false, action: "face_img_end", reason: "empty buffer" })
     return
@@ -239,7 +241,9 @@ function syncHandleFaceImgEnd(connect, msg) {
   try {
     file.writeArrayBuffer({
       uri: uri,
-      buffer: faceHexToBuf(hex),
+      buffer: buf,
+      data: buf,
+      arrayBuffer: buf,
       success: function () {
         var cfgBody = "bg_mode=image\n"
         try {

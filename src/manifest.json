@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.classschedule",
   "name": "Ev课程表",
-  "versionName": "1.9.220",
-  "versionCode": 1684,
+  "versionName": "1.9.221",
+  "versionCode": 1685,
   "minPlatformVersion": 1050,
   "icon": "/logo.png",
   "deviceTypeList": [
