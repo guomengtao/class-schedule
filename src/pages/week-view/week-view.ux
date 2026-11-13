@@ -528,6 +528,15 @@ export default {
     })
   },
 
+  // 2026-11-13 P1：离开本页即释放模块级缓存。
+  // 代价：从详情页/课程表管理页返回时会重建一次 timeSlots（正常课表约 10 行，开销可忽略）；
+  // 收益：完整网格不再跨页常驻小内存堆，直接对治「打开总课表重启」的放大项。
+  // 注：onDestroy 里的清理保留，覆盖页面被销毁而非仅隐藏的路径。
+  onHide() {
+    clearRenderCache()
+    clearDataCache()
+  },
+
   loadTemplateAndReload() {
     var self = this
     store.getWeekViewTemplate(function(id) {
@@ -848,14 +857,26 @@ export default {
     self.dayCounts = dayCounts
 
 
-    // Save to cache
-    _renderCache = {
-      key: cacheKey,
-      fp: fp,
-      timeSlots: self.timeSlots,
-      totalCourses: total,
-      totalDays: totalDays,
-      dayCounts: dayCounts
+    // 2026-11-13 P1：只缓存小规模渲染结果。模块级 _renderCache 常驻完整 timeSlots
+    // （含每格 course 对象引用），是手环内存占用的放大项；行数/格数超阈值时本轮不缓存，
+    // 下次进入重建一次，用可忽略的重建开销换「大网格不跨页常驻」。
+    var MAX_CACHE_ROWS = 24
+    var MAX_CACHE_CELLS = 168
+    var cacheRows = self.timeSlots.length
+    var cacheCols = (cacheRows > 0 && self.timeSlots[0].cells) ? self.timeSlots[0].cells.length : 0
+    var cacheCells = cacheRows * cacheCols
+    if (cacheRows <= MAX_CACHE_ROWS && cacheCells <= MAX_CACHE_CELLS) {
+      _renderCache = {
+        key: cacheKey,
+        fp: fp,
+        timeSlots: self.timeSlots,
+        totalCourses: total,
+        totalDays: totalDays,
+        dayCounts: dayCounts
+      }
+    } else {
+      _renderCache = null
+      log("renderScheduleData skip render cache, rows=" + cacheRows + " cells=" + cacheCells)
     }
 
     self.isLoading = false
