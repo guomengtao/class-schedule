@@ -247,7 +247,6 @@
       "pages/watch-face-list": {
         "component": "watch-face-list"
       },
-      "pages/watch-face-appearance": { "component": "watch-face-appearance" },
       "pages/watch-face-apple-widget": {
         "component": "watch-face-apple-widget"
       }

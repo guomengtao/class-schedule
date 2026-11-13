@@ -57,14 +57,6 @@
       <div class="row" onclick="openWatchFaceList">
         <text class="row-label" style="color: {{ theme.text }}">表盘样式</text>
       </div>
-      <!-- 表盘外观：低频功能入口，挂在表盘样式之后（用户选完表盘自然想改它的样子）；
-           手环端无法选图，进去是说明页，真正操作在手机端。
-           2026-11-13 实测：192px 宽放不下「表盘外观」+ 右侧副标题（30px 字号），
-           副标题会被挤成竖排并截断，故不加副标题，保持与其它行同构。
-           截图证据：screenshots/表盘外观-入口-20261113.png（模拟器 xiaomi_band-11000） -->
-      <div class="row" onclick="openWatchFaceAppearance">
-        <text class="row-label" style="color: {{ theme.text }}">表盘外观</text>
-      </div>
       <div class="row" onclick="openTools">
         <text class="row-label" style="color: {{ theme.text }}">常用工具</text>
       </div>
@@ -321,10 +313,6 @@ export default {
 
   openWatchFaceList() {
     router.push({ uri: "/pages/watch-face-list" })
-  },
-
-  openWatchFaceAppearance() {
-    router.push({ uri: "/pages/watch-face-appearance" })
   },
 
   openPhoneRemote() {
