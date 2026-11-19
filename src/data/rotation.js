@@ -284,8 +284,14 @@ function seedTemplate(index) {
   if (!grid) {
     return null
   }
+  /* 2026-11-19 Tom 口径：晚课默认关闭。
+     发种（新用户安装后首次打开 / 新建课程表后的空槽位）此前是 enabled:true，
+     用户没配过晚课也会在首页多出一行晚课，属于「默认替用户做决定」。
+     改为只发 Demo 数据、不发启用态：用户进晚课页手动打开开关即可看到这 6 周示例，
+     关闭态下 rotation.injectInto 直接 return，首页与周视图不会出现任何晚课行。
+     注意：只改「发种默认值」，不影响任何已落盘的 ev_rotation_<idx>（老用户原样保留）。 */
   return normalize({
-    enabled: true,
+    enabled: false,
     cycle: grid.length,
     time: DEFAULT_TIME,
     calibDate: SEED_CALIB_DATE,

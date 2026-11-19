@@ -115,9 +115,18 @@ function syncExtractCourses(payload) {
 }
 
 // Course[] → 格式 A（按 day 分组）
+// 2026-11-19：加稳定去重（Tom 报告「手机端输入完正常，同步后出现两门重复课」）。
+//   根因：本通道是整表覆盖写入（syncWriteCoursesToIndex 直接 JSON.stringify(data)），
+//   一旦手机侧 payload 里同一门课出现两条（合并/追加逻辑未去重、或同一份文件被导入两次），
+//   手环会原样落两条，页面就显示重复课。手机端有多版本已发布，短时间无法保证全部升级，
+//   故在落地前做最后一道幂等去重：键 = 星期 + 课名 + 归一化起止时间。
+//   归一化必须去掉全部空白：本地新增课拼的是 "08:00 - 08:45"，外部来源可能是 "08:00-08:45"，
+//   直接字符串比较会漏判。键里含课名，因此「同一天同一时段两门不同课（合班）」不会被误删。
 function syncToFormatA(list) {
   var result = []
   var indexMap = {}
+  var seen = {}
+  var dropped = 0
   var idSeq = 1
   for (var i = 0; i < list.length; i++) {
     var c = list[i] || {}
@@ -130,6 +139,12 @@ function syncToFormatA(list) {
     if (!time) {
       continue
     }
+    var dupKey = day + "|" + name + "|" + String(time).replace(/\s+/g, "")
+    if (seen[dupKey]) {
+      dropped++
+      continue
+    }
+    seen[dupKey] = 1
     if (indexMap[day] === undefined) {
       indexMap[day] = result.length
       result.push({ day: day, classes: [] })
