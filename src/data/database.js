@@ -92,7 +92,9 @@ function resetRotationSlots(mode, done) {
   if (mode === "demo") {
     for (var d = 0; d < ROTATION_SLOTS; d++) {
       (function(idx) {
-        var tpl = rotation.seedTemplate(idx)
+        // 只给「内置课表覆盖的槽位」发种；2 号起是用户自建槽位，重置后必须清掉，
+        // 否则每次重置都会凭空多出 8 套 8.20 Demo。
+        var tpl = idx < builtin.count ? rotation.seedTemplate(idx) : null
         if (!tpl) {
           storage.delete({
             key: rotation.KEY_PREFIX + idx,

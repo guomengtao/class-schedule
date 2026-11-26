@@ -132,9 +132,10 @@ function makeEnv() {
   return { box: box, rotation: rotation, db: db }
 }
 
-function parseRot(box) {
-  if (!box["ev_rotation_0"]) return null
-  try { return JSON.parse(box["ev_rotation_0"]) } catch (e) { return null }
+function parseRot(box, slot) {
+  var key = "ev_rotation_" + (slot === undefined ? 0 : slot)
+  if (!box[key]) return null
+  try { return JSON.parse(box[key]) } catch (e) { return null }
 }
 
 function assertSlotsCleared(label, box) {
@@ -169,25 +170,34 @@ function callAsync(fn, db) {
 }
 
 ;(async function () {
-  console.log("\n[A] 全部重置 → 八年级二班 + 6 周晚课 Demo")
+  console.log("\n[A] 全部重置 → 槽 0 九年级一班（无晚课）+ 槽 1 八年级二班 8.20 六周 Demo")
   {
     var a = makeEnv()
     await callAsync(a.db.resetToDemoData, a.db)
-    var t = parseRot(a.box)
-    ok("ev_rotation_0 写回 6 周 Demo", !!(t && t.cycle === 6 && t.cells.length === 6),
+    ok("槽 0（九年级一班）ev_rotation_0 被删除", a.box["ev_rotation_0"] === undefined,
+      JSON.stringify(a.box["ev_rotation_0"]))
+    var t = parseRot(a.box, 1)
+    ok("槽 1（八年级二班）写回 6 周 Demo", !!(t && t.cycle === 6 && t.cells.length === 6),
       t ? "cycle=" + t.cycle : "null")
-    ok("Demo 已启用 / 时间 17:10 - 18:00", !!(t && t.enabled === true && t.time === "17:10 - 18:00"))
+    ok("发种默认停用（2026-11-19 口径）/ 时间 17:10 - 18:00",
+      !!(t && t.enabled === false && t.time === "17:10 - 18:00"))
     ok("origin=demo（用户旧配置已被覆盖）", !!(t && t.origin === "demo"), t && t.origin)
     ok("主套是 8.20（第 1 周周一 = 语）", !!(t && t.cells[0][0] === "语"))
-    ok("用户旧课名已消失", a.box["ev_rotation_0"].indexOf("自定晚课") === -1)
-    assertSlotsCleared("全部重置", a.box)
+    ok("用户旧课名已消失", a.box["ev_rotation_1"].indexOf("自定晚课") === -1)
+    var left = []
+    for (var s = 2; s < 10; s++) if (a.box["ev_rotation_" + s] !== undefined) left.push(s)
+    ok("全部重置：ev_rotation_2..9 全部删除", left.length === 0, "残留 " + left.join(","))
+    ok("全部重置：night_course_sid 归 0", a.box["night_course_sid"] === "0",
+      "实际 " + a.box["night_course_sid"])
     ok("晚课内存缓存已失效", a.rotation.peek(0) === undefined)
-    ok("主课表回到 1 张「八年级二班」", (function () {
-      try { return JSON.parse(a.box["scheduleNames"])[0] === "八年级二班" } catch (e) { return false }
+    ok("主课表第 1 张是「九年级一班」", (function () {
+      try { return JSON.parse(a.box["scheduleNames"])[0] === "九年级一班" } catch (e) { return false }
     })())
+    await primeAsync(a.rotation, 1)
+    ok("重新预热槽 1 读到 Demo", !!(a.rotation.peek(1) && a.rotation.peek(1).cycle === 6))
     await primeAsync(a.rotation, 0)
-    ok("重新预热读到的是 Demo", a.rotation.peek(0) && a.rotation.peek(0).cycle === 6)
-    ok("首页可注入晚课条目", injectedCount(a.rotation, 0) > 0)
+    ok("槽 0 预热后仍不发种（九年级一班不配晚课）", a.box["ev_rotation_0"] === undefined)
+    ok("槽 0 首页不注入晚课条目", injectedCount(a.rotation, 0) === 0)
   }
 
   console.log("\n[B] 重置为空 → 晚课停用且不被 lazy seed 回填")
@@ -219,16 +229,20 @@ function callAsync(fn, db) {
     })())
   }
 
-  console.log("\n[D] 新装首启 → prime() 自动 seed 6 周 Demo 并落盘")
+  console.log("\n[D] 新装首启 → prime() 只给「配晚课」的槽位发 8.20 Demo")
   {
     var box4 = {}
     var storage4 = makeStorage(box4)
     var r4 = loadRotation(storage4)
     await primeAsync(r4, 0)
-    var t4 = parseRot(box4)
-    ok("ev_rotation_0 已落盘（不是只在内存）", !!t4)
-    ok("落盘内容是 6 周 Demo", !!(t4 && t4.cycle === 6 && t4.origin === "demo" && t4.enabled === true))
-    ok("首页可注入晚课条目", injectedCount(r4, 0) > 0)
+    ok("槽 0（九年级一班）不落盘", box4["ev_rotation_0"] === undefined,
+      JSON.stringify(box4["ev_rotation_0"]))
+    await primeAsync(r4, 1)
+    var t4 = parseRot(box4, 1)
+    ok("槽 1 ev_rotation_1 已落盘（不是只在内存）", !!t4)
+    ok("落盘内容是 8.20 六周 Demo（默认停用）",
+      !!(t4 && t4.cycle === 6 && t4.origin === "demo" && t4.enabled === false))
+    ok("槽 1 首页默认不注入（晚课默认关闭）", injectedCount(r4, 1) === 0)
   }
 
   console.log("\n" + (failed === 0 ? green("结果：" + passed + " 通过 / 0 失败") : red("结果：" + passed + " 通过 / " + failed + " 失败")))
