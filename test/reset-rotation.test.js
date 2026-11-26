@@ -61,12 +61,19 @@ function makeStorage(box) {
   }
 }
 
+// @system.file：database.js 自 2748c40 起顶层 require（导入/导出用），本测试只需恒返空串的桩
+var FILE_STUB = new Proxy({}, {
+  get: function () { return function () { return "" } }
+})
+
 /** 用 vm 加载真实 rotation.js，返回其 module.exports */
 function loadRotation(storage) {
   var ctx = {
     module: { exports: {} }, exports: {},
     require: function (id) {
       if (id === "@system.storage") return storage
+      // rotation.js 自 2026-11-26 起 require("./builtin-schedule.js")，按 src/data 解析
+      if (id.indexOf("./") === 0) return require(path.resolve(DATA_DIR, id))
       return require(id)
     },
     console: QUIET,
@@ -85,6 +92,7 @@ function loadDatabase(storage, rotation) {
     module: { exports: {} }, exports: {},
     require: function (id) {
       if (id === "@system.storage") return storage
+      if (id === "@system.file") return FILE_STUB
       if (id === "./rotation" || id === "./rotation.js") return rotation
       if (id === "./store.js") return { clearCache: function () {} }
       if (id.indexOf("./") === 0) return require(path.resolve(DATA_DIR, id))

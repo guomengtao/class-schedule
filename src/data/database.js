@@ -85,22 +85,51 @@ function resetRotationSlots(mode, done) {
     if (done) done()
   }
 
-  var primary = mode === "demo" ? rotation.seedTemplate(0) : emptyRotationTemplate()
-  storage.set({
-    key: rotation.KEY_PREFIX + "0",
-    value: JSON.stringify(primary),
-    success: settle,
-    fail: function(e) {
-      logErr("resetRotationSlots: write slot 0 failed: " + JSON.stringify(e))
-      settle()
+  // 逐槽写：demo 模式按「该槽是否配晚课」决定写 seed 还是删键。
+  // 2026-11-26 前只写槽 0 再删 1..9，隐含「槽 0 必有晚课」；换序后槽 0 是九年级一班
+  // （不配晚课、seedTemplate(0) 返回 null），若照旧写会落一个 "null" 进 ev_rotation_0，
+  // 同时把槽 1 八年级二班的 8.20 Demo 删掉。改为逐槽判定，两种布局都正确。
+  if (mode === "demo") {
+    for (var d = 0; d < ROTATION_SLOTS; d++) {
+      (function(idx) {
+        var tpl = rotation.seedTemplate(idx)
+        if (!tpl) {
+          storage.delete({
+            key: rotation.KEY_PREFIX + idx,
+            success: settle,
+            fail: settle
+          })
+          return
+        }
+        storage.set({
+          key: rotation.KEY_PREFIX + idx,
+          value: JSON.stringify(tpl),
+          success: settle,
+          fail: function(e) {
+            logErr("resetRotationSlots: write slot " + idx + " failed: " + JSON.stringify(e))
+            settle()
+          }
+        })
+      })(d)
     }
-  })
-  for (var i = 1; i < ROTATION_SLOTS; i++) {
-    storage.delete({
-      key: rotation.KEY_PREFIX + i,
+  } else {
+    var primary = emptyRotationTemplate()
+    storage.set({
+      key: rotation.KEY_PREFIX + "0",
+      value: JSON.stringify(primary),
       success: settle,
-      fail: settle
+      fail: function(e) {
+        logErr("resetRotationSlots: write slot 0 failed: " + JSON.stringify(e))
+        settle()
+      }
     })
+    for (var i = 1; i < ROTATION_SLOTS; i++) {
+      storage.delete({
+        key: rotation.KEY_PREFIX + i,
+        success: settle,
+        fail: settle
+      })
+    }
   }
   storage.set({
     key: SID_KEY,
