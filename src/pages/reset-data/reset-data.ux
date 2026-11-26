@@ -42,10 +42,11 @@
 
       <div class="card" style="background-color: {{ theme.card }}">
         <text class="card-title" style="color: {{ theme.text }}">全部重置</text>
-        <text class="card-desc" style="color: {{ theme.textSecondary }}">八年级二班</text>
-        <text class="card-desc" style="color: {{ theme.textSecondary }}">5 天 45 节课</text>
-        <!-- 晚课是课表的一部分：明确告知会被一并恢复成 6 周 Demo，避免用户以为只动主课表 -->
-        <text class="card-desc" style="color: {{ theme.textSecondary }}">含 6 周晚课</text>
+        <text class="card-desc" style="color: {{ theme.textSecondary }}">{{ builtinName }}</text>
+        <text class="card-desc" style="color: {{ theme.textSecondary }}">{{ builtinSummary }}</text>
+        <!-- 晚课是课表的一部分：明确告知会被一并恢复，避免用户以为只动主课表。
+             第 1 套（九年级一班）不配晚课，6 周 Demo 属于第 2 套（八年级二班）。 -->
+        <text class="card-desc" style="color: {{ theme.textSecondary }}">第 2 套含 6 周晚课</text>
 
         <div class="act-btn" onclick="handleResetAll"
              style="background-color: {{ fullConfirm ? theme.deleteText : theme.accent }}">
@@ -127,6 +128,15 @@ export default {
     // { name, width }：宽度按课程名字数估算，模板里以 inline style 给出，
     // 这样「早自习」「综合/心理」这类长名字也不会被 48px 固定格子截断。
     defaultCourses: builtin.courseTags.slice(),
+    // 「全部重置」卡片上的说明文案按内置第 1 套实时取，避免换序后写死的名字/条数失真
+    // （2026-11-26：内置第 1 套由八年级二班换为九年级一班，5 天 49 节）。
+    builtinName: builtin.names[0],
+    builtinSummary: (function () {
+      var s = builtin.copySchedule(0)
+      var total = 0
+      for (var i = 0; i < s.length; i++) total += (s[i].classes || []).length
+      return s.length + " 天 " + total + " 节课"
+    })(),
     presetConfirm: false,
     presetDone: false,
     fullConfirm: false,

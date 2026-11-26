@@ -68,10 +68,11 @@ var ITEMS = [
   { id: "pinned.pages",               key: "pinned_pages",      value: [], policy: "keep", since: 1, desc: "钉首页列表（禁止重置）" },
 
   // ---------- 数据层（登记在此仅为「一处可查」，不作为开关迁移） ----------
-  // 内置两套课程表（2026-11-09）：八年级二班（默认激活）/ 九年级一班（真实课表）。
-  // policy=keep 意味着**老用户不会被回填第二套**：只有全新安装（storage 里
-  // 没有 scheduleNames 键）才会读到这两项，与「两套仅给新装用户」的诉求一致。
-  { id: "data.scheduleNames",         key: "scheduleNames",         value: ["八年级二班", "九年级一班"], policy: "keep", since: 2, desc: "课程表名称列表" },
+  // 内置两套课程表（2026-11-09 建，2026-11-26 换序）：九年级一班（槽位 0，默认激活）
+  // / 八年级二班（槽位 1）。policy=keep 意味着老用户的列表顺序与激活槽位**不会被回填**：
+  // 只有全新安装（storage 里没有 scheduleNames 键，由 ensureBuiltinSchedules 按内置顺序写入）
+  // 与「全部重置」才会读到新顺序。
+  { id: "data.scheduleNames",         key: "scheduleNames",         value: ["九年级一班", "八年级二班"], policy: "keep", since: 2, desc: "课程表名称列表" },
   { id: "data.currentScheduleIndex",  key: "currentScheduleIndex",  value: 0,           policy: "keep", since: 1, desc: "当前选中的课程表索引" }
 ]
 

@@ -13,9 +13,12 @@
 // 现在把课表名、课程预设、默认课程标签全部从 schedule 派生，
 // 改课程只需改手机端真源后重新生成，手环端各处自动跟着变。
 //
-// 2026-11-09 追加第二套：九年级一班（真实课表 49 条）。新装用户首启写两套，
-// 第 1 套仍为默认激活；老用户不受影响（默认值是 keep 策略，不回填）。
-// 第二套**不配晚课**：rotation.seedTemplate(1) 返回 null，见 rotation.js。
+// 2026-11-09 追加第二套：九年级一班（真实课表 49 条）。新装用户首启写两套。
+// 2026-11-26 调整：九年级一班置顶为槽位 0（默认激活 + 列表第一位），
+// 八年级二班降为槽位 1。老用户不受影响（scheduleNames 是 keep 策略，不回填），
+// 只有全新安装与「全部重置」会落到新顺序。
+// 九年级一班**不配晚课**：判定按课表名（noRotation），不按槽位数字 —— 因为老装
+// 槽位布局仍是 [802, 901]、新装是 [901, 802]，数字表无法同时表达两种。见 rotation.js。
 //
 // 注意：两套课表的课程 id 各自从 "1" 开始编号，不会跨套冲突 ——
 // 它们存在不同的 allCourses_<index> 键里，从不合并到同一数组。
@@ -34,11 +37,16 @@ function copyList(src) {
   return JSON.parse(JSON.stringify(src || []))
 }
 
-// 顺序即课表槽位顺序：第 1 套在最前，新装首启激活第 1 套
+// 顺序即课表槽位顺序：第 1 套在最前，新装首启激活第 1 套。
+// 2026-11-26：九年级一班置顶（用户裁定「新装默认显示九年级一班」），八年级二班降为第 2 套。
 var BUILTINS = [
-  { name: "八年级二班", schedule: scheduleData.schedule || [] },
-  { name: "九年级一班", schedule: scheduleData901 && scheduleData901.schedule ? scheduleData901.schedule : [] }
+  { name: "九年级一班", schedule: scheduleData901 && scheduleData901.schedule ? scheduleData901.schedule : [] },
+  { name: "八年级二班", schedule: scheduleData.schedule || [] }
 ]
+
+// 「不配晚课」的课表名：九年级一班的晚课表没有照片依据，凭空灌别人班的六周
+// 晚课会让用户看到无关内容（2026-11-09 用户明令）。按名字判定，槽位换序后仍成立。
+var NO_ROTATION_NAMES = { "九年级一班": true }
 
 var BUILTIN_NAMES = []
 for (var b = 0; b < BUILTINS.length; b++) BUILTIN_NAMES.push(BUILTINS[b].name)
@@ -125,6 +133,17 @@ module.exports = {
   hasSchedule: function(index) {
     var s = BUILTINS[index]
     return !!(s && s.schedule && s.schedule.length)
+  },
+
+  /**
+   * 该槽位是否「不配晚课」。
+   * 按课表名判定而非槽位数字：老装 [802, 901] 与新装 [901, 802] 都能正确命中。
+   * 越界槽位（用户自建的第 3 套起）一律允许发种，回落 8.20 demo。
+   */
+  noRotation: function(index) {
+    var s = BUILTINS[index]
+    if (!s) return false
+    return !!NO_ROTATION_NAMES[s.name]
   },
 
   // 写盘前必须深拷贝：模块级数组是共享的，页面改名/删课会污染后续读取。
