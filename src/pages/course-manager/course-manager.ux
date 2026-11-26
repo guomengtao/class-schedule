@@ -49,8 +49,9 @@ const builtin = require("../../data/builtin-schedule.js")
 
 var COURSE_KEY = "course_preset_list"
 
-// 兜底预设与内置课表同源（八年级二班）。新装首启 database 会写入 course_preset_list，
-// 这里只是 storage 读失败时的保底；深拷贝避免页面改名/删课污染模块级数组。
+// 兜底预设与内置课表同源（两套合并去重，顺序跟随槽位；2026-11-26 起第 1 套为九年级一班）。
+// 新装首启 database 会写入 course_preset_list，这里只是 storage 读失败时的保底；
+// 深拷贝避免页面改名/删课污染模块级数组。
 var defaultCourses = builtin.copyPresets()
 
 export default {
