@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.classschedule",
   "name": "Ev课程表",
-  "versionName": "1.9.230",
-  "versionCode": 1694,
+  "versionName": "1.9.234",
+  "versionCode": 1698,
   "minPlatformVersion": 1050,
   "icon": "/logo.png",
   "deviceTypeList": [
@@ -20,6 +20,9 @@
     },
     {
       "name": "system.device"
+    },
+    {
+      "name": "system.configuration"
     },
     {
       "name": "system.vibrator"

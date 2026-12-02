@@ -14,19 +14,19 @@
     <div class="hdr">
       <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-        <text class="hdr-pill-t" style="color: {{ theme.text }}">设置</text>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.title }}</text>
       </div>
     </div>
 
     <!-- 个人 -->
     <div class="group" style="background-color: {{ theme.card }}">
-      <text class="group-title" style="color: {{ theme.textSecondary }}">个人</text>
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpPerson }}</text>
       <div class="row info-row" onclick="openNicknameEdit">
-        <text class="info-label" style="color: {{ theme.textSecondary }}">我的昵称</text>
-        <text class="info-value" style="color: {{ nickname ? theme.text : theme.textMuted }}">{{ nickname ? nickname : '未设置' }}</text>
+        <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.nickname }}</text>
+        <text class="info-value" style="color: {{ nickname ? theme.text : theme.textMuted }}">{{ nickname ? nickname : t.unset }}</text>
       </div>
       <div class="row" onclick="toggleTheme">
-        <text class="row-label" style="color: {{ theme.text }}">主题配色</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.theme }}</text>
       </div>
       <!-- 课程字号已迁至「首页设置」（pages/homepage-settings），本页不再持有字号入口，
            避免同一份 baseFontSize 出现两处可改（2026-10-23） -->
@@ -34,15 +34,15 @@
 
     <!-- 课表 -->
     <div class="group" style="background-color: {{ theme.card }}">
-      <text class="group-title" style="color: {{ theme.textSecondary }}">课表</text>
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpSchedule }}</text>
       <div class="row" onclick="openHomepageSettings">
-        <text class="row-label" style="color: {{ theme.text }}">首页设置</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.homeSettings }}</text>
       </div>
       <div class="row" onclick="openSchedulePanel">
-        <text class="row-label" style="color: {{ theme.text }}">更多首页</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.moreHome }}</text>
       </div>
       <div class="row" onclick="toggleHideWeekend">
-        <text class="row-label" style="color: {{ theme.text }}">周末</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.weekend }}</text>
         <!-- 开关亮 = 显示周末课程（hideWeekend 为 true 时开关灭） -->
         <div class="switch-track" style="background-color: {{ hideWeekend ? theme.border : theme.accent }}">
           <div class="switch-thumb" style="left: {{ hideWeekend ? '2px' : '20px' }}; background-color: {{ theme.bg }}"></div>
@@ -53,50 +53,50 @@
     <!-- 工具：旧版把「表盘 / 工具 / 手机遥控」塞进一张无标题的卡片，
          和上面的分组混在一起看不出归属，这里补上分组标题 -->
     <div class="group" style="background-color: {{ theme.card }}">
-      <text class="group-title" style="color: {{ theme.textSecondary }}">工具</text>
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpTool }}</text>
       <div class="row" onclick="openWatchFaceList">
-        <text class="row-label" style="color: {{ theme.text }}">表盘样式</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.watchFace }}</text>
       </div>
       <div class="row" onclick="openTools">
-        <text class="row-label" style="color: {{ theme.text }}">常用工具</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.tools }}</text>
       </div>
       <div class="row" onclick="openPhoneRemote">
-        <text class="row-label" style="color: {{ theme.text }}">手机遥控</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.phoneRemote }}</text>
       </div>
     </div>
 
     <!-- 数据 -->
     <div class="group" style="background-color: {{ theme.card }}">
-      <text class="group-title" style="color: {{ theme.textSecondary }}">数据</text>
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpData }}</text>
       <div class="row" onclick="openBackupRestore">
-        <text class="row-label" style="color: {{ theme.text }}">备份恢复</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.backup }}</text>
       </div>
       <div class="row" onclick="openResetData">
-        <text class="row-label" style="color: {{ theme.deleteText }}">重置数据</text>
+        <text class="row-label" style="color: {{ theme.deleteText }}">{{ t.reset }}</text>
       </div>
     </div>
 
     <!-- 关于 -->
     <div class="group" style="background-color: {{ theme.card }}">
-      <text class="group-title" style="color: {{ theme.textSecondary }}">关于</text>
+      <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.grpAbout }}</text>
       <div class="row" onclick="openActivation">
-        <text class="row-label" style="color: {{ theme.text }}">高级版本</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.premium }}</text>
       </div>
       <div class="row" onclick="openFeedback">
-        <text class="row-label" style="color: {{ theme.text }}">意见反馈</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.feedback }}</text>
       </div>
       <div class="row" onclick="openDonate">
-        <text class="row-label" style="color: {{ theme.text }}">打赏支持</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.donate }}</text>
       </div>
       <div class="row" onclick="goToWelcome">
-        <text class="row-label" style="color: {{ theme.text }}">欢迎页面</text>
+        <text class="row-label" style="color: {{ theme.text }}">{{ t.welcome }}</text>
       </div>
     </div>
 
     <div class="settings-footer">
       <text class="version-text" style="color: {{ theme.textMuted }}">v{{ versionText }}</text>
       <input class="exit-app-btn" type="button"
-             value="{{ exitConfirm ? '再点确认' : '退出应用' }}"
+             value="{{ exitConfirm ? t.exitConfirm : t.exitApp }}"
              onclick="handleExitApp"
              style="background-color: {{ theme.card }}; color: {{ exitConfirm ? theme.deleteText : theme.text }}" />
     </div>
@@ -111,11 +111,11 @@
          （top:100% 挪出屏幕在模拟器上直接失效，实测被当成 0 处理）。 -->
     <div class="overlay-modal" if="{{ showPremiumDialog }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" onclick="dismissPremiumDialog">
       <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-        <text class="modal-title" style="color: {{ theme.accent }}">解锁功能</text>
-        <text class="modal-desc" style="color: {{ theme.textSecondary }}">永久解锁</text>
-        <input class="modal-btn-primary" type="button" value="立即解锁" onclick="goToPremium"
+        <text class="modal-title" style="color: {{ theme.accent }}">{{ t.unlockTitle }}</text>
+        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ t.unlockDesc }}</text>
+        <input class="modal-btn-primary" type="button" value="{{ t.unlockBtn }}" onclick="goToPremium"
                style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-        <input class="modal-btn-secondary" type="button" value="取消" onclick="dismissPremiumDialog"
+        <input class="modal-btn-secondary" type="button" value="{{ t.cancel }}" onclick="dismissPremiumDialog"
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
@@ -123,20 +123,20 @@
     <div class="theme-drawer" if="{{ showTheme }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" onclick="closeThemeDrawer">
       <div class="theme-drawer-panel" style="position: absolute; left: 0; bottom: 0; width: 100%; background-color: {{ theme.card }}" onclick="stopBubble">
         <div class="drawer-handle" style="background-color: {{ theme.border }}"></div>
-        <text class="drawer-title" style="color: {{ theme.text }}">主题配色</text>
+        <text class="drawer-title" style="color: {{ theme.text }}">{{ t.theme }}</text>
         <div class="theme-row">
           <div for="{{ themesRow1 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
             <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
-            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
+            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.dispName }}</text>
           </div>
         </div>
         <div class="theme-row">
           <div for="{{ themesRow2 }}" class="theme-item" onclick="selectTheme($item.key)" style="border-color: {{ currentThemeKey === $item.key ? theme.accent : 'transparent' }}">
             <div class="theme-dot" style="background-color: {{ $item.accent }}"></div>
-            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.name }}</text>
+            <text class="theme-name" style="color: {{ currentThemeKey === $item.key ? theme.accent : theme.textSecondary }}">{{ $item.dispName }}</text>
           </div>
         </div>
-        <input class="drawer-done" type="button" value="完成" onclick="closeThemeDrawer"
+        <input class="drawer-done" type="button" value="{{ t.done }}" onclick="closeThemeDrawer"
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
@@ -146,6 +146,42 @@
 <script>
 import router from "@system.router"
 const store = require("../../data/store.js")
+var I18N = require("../../common/i18n.js")
+
+/* 词表按落盘偏好刷新。Vela 按页面目录分包，模块实例跨页不共享，
+   所以每次 onShow 都从 storage 重新读 cs_locale。
+   auto 走 I18N.resolveLang 内部读系统语言（不能在页面里传空串兜底，
+   否则 auto 会永远落成简体中文）。 */
+var L10N = I18N.getT("zh-CN").st
+
+/* 主题名存在 store 的 THEMES 常量里（中文），抽屉里渲染的是
+   构建好的数组，故语言变化必须重建行，不能只换词表。 */
+function themeName(key) {
+  return L10N["th_" + key] || key
+}
+
+function buildThemeRows(page) {
+  var src = []
+  for (var i = 0; i < page.themes.length; i++) {
+    var it = page.themes[i]
+    src.push({
+      key: it.key, name: it.name, icon: it.icon,
+      accent: it.accent, bg: it.bg, card: it.card,
+      dispName: themeName(it.key)
+    })
+  }
+  var mid = Math.ceil(src.length / 2)
+  page.themesRow1 = src.slice(0, mid)
+  page.themesRow2 = src.slice(mid)
+}
+
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    L10N = I18N.getT(I18N.resolveLang(pref)).st
+    page.t = L10N
+    buildThemeRows(page)
+  })
+}
 const version = require("../../data/version.js")
 
 var exitConfirmTimer = null
@@ -183,15 +219,15 @@ export default {
     versionCode: 0,
     showPremiumDialog: false,
     showTheme: false,
-    exitConfirm: false
+    exitConfirm: false,
+    t: L10N
   },
 
   onInit() {
     var self = this
+    applyLang(this)
     this.themes = store.getAvailableThemes ? store.getAvailableThemes() : []
-    var mid = Math.ceil(this.themes.length / 2)
-    this.themesRow1 = this.themes.slice(0, mid)
-    this.themesRow2 = this.themes.slice(mid)
+    buildThemeRows(this)
 
     store.getTheme(function(t, name) {
       self.theme = t
@@ -206,6 +242,7 @@ export default {
   },
 
   onShow() {
+    applyLang(this)
     this.loadNickname()
     var self = this
     store.getTheme(function(t, themeName) {
@@ -288,8 +325,8 @@ export default {
 
   openNicknameEdit() {
     var storage = require("@system.storage")
-    storage.set({ key: "chinese_input_title", value: "编辑昵称", success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: "输入昵称", success: function() {} })
+    storage.set({ key: "chinese_input_title", value: L10N.nickEdit, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: L10N.nickHint, success: function() {} })
     storage.set({ key: "chinese_input_value", value: this.nickname, success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: "12", success: function() {} })
     storage.set({ key: "chinese_input_return_key", value: "chinese_input_nickname_result", success: function() {} })
@@ -372,7 +409,7 @@ export default {
     var ok = utils.exitApp()
     if (!ok) {
       var prompt = require("@system.prompt")
-      prompt.showToast({ message: "请用系统手势退出应用" })
+      prompt.showToast({ message: L10N.exitToast })
     }
   },
 
