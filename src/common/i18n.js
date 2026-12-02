@@ -239,7 +239,7 @@ const PP = {
   },
   'ja-JP': {
     title: 'ピン', emptyTitle: 'ピン留めなし',
-    emptyDesc: '開いたページをホームにピン留め',
+    emptyDesc: '開いたページをホームに留める',
     unpin: '解除', pinSelf: 'ピン留め', unpinSelf: 'ピンを外す',
     pageName: 'ピン留め'
   }
