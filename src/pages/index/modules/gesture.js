@@ -127,7 +127,7 @@ function backOnce(self) {
       handled = self.onBackPress() === true
     } else {
       // onBackPress 在本运行时不是实例方法时，直接走同一条退出链
-      handled = require("../../data/utils.js").exitApp() === true
+      handled = require("../../../data/utils.js").exitApp() === true
     }
   } catch (e) {}
 
