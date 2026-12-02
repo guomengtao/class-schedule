@@ -214,12 +214,49 @@ function getFS(lang) {
   return FS[lang] || FS['zh-CN']
 }
 
+/* 已钉页面（pages/pinned-pages）词块。
+   pageName 是写入 pin 数据的页面名（pinHelper.pinPage 的第一个参数），
+   会被首页/已钉列表原样展示，因此按钉住时的语言落库；切语言后既有记录
+   保留原语言名，属预期行为（改数据键会破坏已存记录）。 */
+const PP = {
+  'zh-CN': {
+    title: '已钉', emptyTitle: '暂无已钉页面',
+    emptyDesc: '打开任意页面，将其钉到首页可快速访问。',
+    unpin: '取消', pinSelf: '钉本页到首页', unpinSelf: '取消钉本页',
+    pageName: '已钉页面'
+  },
+  'zh-TW': {
+    title: '已釘', emptyTitle: '暫無已釘頁面',
+    emptyDesc: '開啟任意頁面，將其釘到首頁可快速存取。',
+    unpin: '取消', pinSelf: '釘本頁到首頁', unpinSelf: '取消釘本頁',
+    pageName: '已釘頁面'
+  },
+  en: {
+    title: 'Pinned', emptyTitle: 'No pinned pages',
+    emptyDesc: 'Open a page, then pin it to Home.',
+    unpin: 'Unpin', pinSelf: 'Pin page', unpinSelf: 'Unpin page',
+    pageName: 'Pinned Pages'
+  },
+  'ja-JP': {
+    title: 'ピン', emptyTitle: 'ピン留めなし',
+    emptyDesc: '開いたページをホームにピン留め',
+    unpin: '解除', pinSelf: 'ピン留め', unpinSelf: 'ピンを外す',
+    pageName: 'ピン留め'
+  }
+}
+
+function getPP(lang) {
+  return PP[lang] || PP['zh-CN']
+}
+
 module.exports = {
   DICT: DICT,
   WC: WC,
   getWC: getWC,
   FS: FS,
   getFS: getFS,
+  PP: PP,
+  getPP: getPP,
   LOCALES: LOCALES,
   getT: getT,
   norm: norm,

@@ -4,13 +4,13 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">已钉</text>
+      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ p.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="empty-state" if="pinnedList.length === 0">
-      <text class="empty-title" style="color: {{ theme.textSecondary }}">暂无已钉页面</text>
-      <text class="empty-desc" style="color: {{ theme.textMuted }}">打开任意页面，将其钉到首页可快速访问。</text>
+      <text class="empty-title" style="color: {{ theme.textSecondary }}">{{ p.emptyTitle }}</text>
+      <text class="empty-desc" style="color: {{ theme.textMuted }}">{{ p.emptyDesc }}</text>
     </div>
 
     <scroll class="pinned-scroll" scroll-y="true" if="pinnedList.length > 0">
@@ -19,13 +19,13 @@
           <div class="card-body" onclick="openPage($item.uri)">
             <text class="card-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
           </div>
-          <text class="unpin-btn" onclick="unpinPage($idx)" style="color: {{ theme.textMuted }}">取消</text>
+          <text class="unpin-btn" onclick="unpinPage($idx)" style="color: {{ theme.textMuted }}">{{ p.unpin }}</text>
         </div>
       </div>
     </scroll>
 
     <div class="footer-area">
-      <text class="pin-self-btn" onclick="togglePinSelf" style="color: {{ theme.textMuted }}">{{ isThisPinned ? '取消钉本页' : '钉本页到首页' }}</text>
+      <text class="pin-self-btn" onclick="togglePinSelf" style="color: {{ theme.textMuted }}">{{ isThisPinned ? p.unpinSelf : p.pinSelf }}</text>
     </div>
   </div>
 </template>
@@ -34,13 +34,27 @@
 import router from "@system.router"
 const store = require("../../data/store.js")
 var pinHelper = require("../../data/pin-helper.js")
+const I18N = require("../../common/i18n.js")
+
+/* 语言：偏好从 storage 直读（Vela 按页面目录分包，模块实例跨页不共享）。
+   PAGE_NAME 是写入 pin 数据的展示名，随当前语言取词。 */
+var P = I18N.getPP("zh-CN")
 
 var PAGE_URI = "/pages/pinned-pages"
-var PAGE_NAME = "已钉页面"
+var PAGE_NAME = P.pageName
+
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    P = I18N.getPP(I18N.resolveLang(pref))
+    PAGE_NAME = P.pageName
+    page.p = P
+  })
+}
 
 export default {
   private: {
     iconTheme: "dark",
+    p: P,
     pinnedList: [],
     isThisPinned: false,
     theme: {
@@ -55,6 +69,7 @@ export default {
 
   onInit() {
     var self = this
+    applyLang(self)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.updateIconSrc(themeName)
@@ -63,6 +78,7 @@ export default {
 
   onShow() {
     var self = this
+    applyLang(self)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.updateIconSrc(themeName)
