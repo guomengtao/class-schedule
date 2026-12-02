@@ -14,12 +14,12 @@
       <div class="back-btn-wrapper" style="background-color: {{ theme.card }}" onclick="goBack">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">完整课表</text>
+      <text class="header-title" style="color: {{ theme.text }}">{{ f.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="status-row" style="display: {{ isLoading ? 'flex' : 'none' }}">
-      <text class="status-text" style="color: {{ theme.textMuted }}">加载中</text>
+      <text class="status-text" style="color: {{ theme.textMuted }}">{{ f.loading }}</text>
     </div>
 
     <scroll class="body" scroll-y="{{ true }}" style="display: {{ isLoading ? 'none' : 'flex' }}">
@@ -36,7 +36,7 @@
         </div>
 
         <div class="row row-empty" style="display: {{ $item.isEmpty ? 'flex' : 'none' }}; background-color: {{ theme.card }}">
-          <text class="row-name" style="color: {{ theme.textMuted }}">无课</text>
+          <text class="row-name" style="color: {{ theme.textMuted }}">{{ f.empty }}</text>
         </div>
       </div>
     </scroll>
@@ -48,10 +48,27 @@ import router from "@system.router"
 const database = require("../../data/database.js")
 const store = require("../../data/store.js")
 const builtinSchedule = require("../../data/schedule.js")
+const I18N = require("../../common/i18n.js")
+
+/* 语言：偏好从 storage 直读（Vela 分目录打包，模块实例跨页不共享）。
+   d1..d7 按 WEEK_ORDER 索引取词，数据层的中文日期常量保持不变。 */
+var F = I18N.getFS("zh-CN")
+
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    F = I18N.getFS(I18N.resolveLang(pref))
+    page.f = F
+    if (page.compute) page.compute()
+  })
+}
+
+function dayLabel(day) {
+  var i = WEEK_ORDER.indexOf(day)
+  return (i >= 0 ? (F["d" + (i + 1)] || "") : "") || day
+}
 
 // 固定周一次序（数据库返回顺序不保证，且课表习惯以周一开头）
 var WEEK_ORDER = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
-var WEEK_LABEL = { "星期一": "周一", "星期二": "周二", "星期三": "周三", "星期四": "周四", "星期五": "周五", "星期六": "周六", "星期日": "周日" }
 var JS_DAY_TO_NAME = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"]
 
 // "08:00 - 08:45" → 分钟数；格式不合规返回 -1（脏数据不参与排序）
@@ -78,6 +95,7 @@ function compactTime(timeStr) {
 export default {
   private: {
     iconTheme: "dark",
+    f: F,
     isLoading: true,
     groups: [],
     theme: {
@@ -89,6 +107,7 @@ export default {
 
   onInit() {
     var self = this
+    applyLang(self)
     // 首帧同步出内容：先用内置课表算一遍，storage 慢或丢回调都不会停在「加载中」
     self.apply((builtinSchedule && builtinSchedule.schedule) ? builtinSchedule.schedule : [])
     store.getTheme(function(t, themeName) {
@@ -100,6 +119,7 @@ export default {
 
   onShow() {
     var self = this
+    applyLang(self)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.iconTheme = (themeName === "light" || themeName === "warm") ? "light" : "dark"
@@ -167,10 +187,10 @@ export default {
 
       groups.push({
         key: dayName,
-        title: (dayName === todayName ? "今天 " : "") + WEEK_LABEL[dayName],
+        title: (dayName === todayName ? F.today : "") + dayLabel(dayName),
         isToday: dayName === todayName,
         isEmpty: items.length === 0,
-        countLabel: items.length === 0 ? "" : (items.length + " 门"),
+        countLabel: items.length === 0 ? "" : (items.length + " " + F.unit),
         courses: items
       })
     }

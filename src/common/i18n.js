@@ -188,10 +188,38 @@ function getWC(lang) {
   return WC[lang] || WC['zh-CN']
 }
 
+/* 完整课表（pages/full-schedule）词块。
+   d1..d7 对应 WEEK_ORDER（星期一..星期日），页面按索引取，不按中文键查，
+   这样数据层的中文日期常量保持不动。 */
+const FS = {
+  'zh-CN': {
+    title: '完整课表', loading: '加载中', empty: '无课', today: '今天 ', unit: '门',
+    d1: '周一', d2: '周二', d3: '周三', d4: '周四', d5: '周五', d6: '周六', d7: '周日'
+  },
+  'zh-TW': {
+    title: '完整課表', loading: '載入中', empty: '無課', today: '今天 ', unit: '門',
+    d1: '週一', d2: '週二', d3: '週三', d4: '週四', d5: '週五', d6: '週六', d7: '週日'
+  },
+  en: {
+    title: 'Schedule', loading: 'Loading', empty: 'No class', today: 'Today ', unit: 'cls',
+    d1: 'Mon', d2: 'Tue', d3: 'Wed', d4: 'Thu', d5: 'Fri', d6: 'Sat', d7: 'Sun'
+  },
+  'ja-JP': {
+    title: '時間割', loading: '読込中', empty: '授業なし', today: '今日 ', unit: '科目',
+    d1: '月', d2: '火', d3: '水', d4: '木', d5: '金', d6: '土', d7: '日'
+  }
+}
+
+function getFS(lang) {
+  return FS[lang] || FS['zh-CN']
+}
+
 module.exports = {
   DICT: DICT,
   WC: WC,
   getWC: getWC,
+  FS: FS,
+  getFS: getFS,
   LOCALES: LOCALES,
   getT: getT,
   norm: norm,
