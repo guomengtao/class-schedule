@@ -1,15 +1,15 @@
 <template>
   <div class="home-page" style="background-color: {{ theme.bg }}">
     <div class="logo-area">
-      <text class="app-name" style="color: {{ theme.accent }}">Ev课程表</text>
-      <text class="app-subtitle" style="color: {{ theme.textSecondary }}">你的随身课程助手</text>
+      <text class="app-name" style="color: {{ theme.accent }}">{{ w.appName }}</text>
+      <text class="app-subtitle" style="color: {{ theme.textSecondary }}">{{ w.subtitle }}</text>
     </div>
 
     <div class="action-area">
-      <input class="enter-btn" type="button" value="进入首页" onclick="enterSchedule" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-      <input class="settings-btn" type="button" value="设置" onclick="openSettings" style="background-color: {{ theme.cardLight }}; color: {{ theme.text }}" />
+      <input class="enter-btn" type="button" value="{{ w.enter }}" onclick="enterSchedule" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
+      <input class="settings-btn" type="button" value="{{ w.settings }}" onclick="openSettings" style="background-color: {{ theme.cardLight }}; color: {{ theme.text }}" />
       <!-- 显式退出入口：作为返回键在某些运行时不生效时的最后兜底 -->
-      <input class="exit-btn" type="button" value="退出" onclick="exitApp" style="background-color: {{ theme.cardLight }}; color: {{ theme.textSecondary }}" />
+      <input class="exit-btn" type="button" value="{{ w.exit }}" onclick="exitApp" style="background-color: {{ theme.cardLight }}; color: {{ theme.textSecondary }}" />
     </div>
 
     <text class="app-version" onclick="openSchedulePanel" style="color: {{ theme.bg }}; background-color: {{ theme.accent }}">v{{ versionName }}</text>
@@ -19,6 +19,18 @@
 <script>
 const store = require("../../data/store.js")
 const version = require("../../data/version.js")
+const I18N = require("../../common/i18n.js")
+
+/* 语言：与设置页同一套规则 —— 偏好从 storage 直读（Vela 按页面目录分包，
+   模块实例跨页不共享），'auto' 由 resolveLang 内部读系统语言。 */
+var W = I18N.getWC("zh-CN")
+
+function applyLang(page) {
+  I18N.readPref(function(pref) {
+    W = I18N.getWC(I18N.resolveLang(pref))
+    page.w = W
+  })
+}
 
 // 极简快速启动：欢迎页只做静态展示 + 一次主题/默认首页读取，
 // 不再预热首页数据（课程库、字号、课表名等由首页按需加载，store 自带缓存）。
@@ -26,6 +38,7 @@ const version = require("../../data/version.js")
 export default {
   private: {
     versionName: version.versionName,
+    w: W,
     theme: {
       bg: '#1a1a2e',
       card: '#16213e',
@@ -40,12 +53,18 @@ export default {
 
   onInit() {
     var self = this
+    applyLang(this)
     store.getTheme(function(t) {
       self.theme = t
     })
     store.getDefaultHomepage(function(settings) {
       self.targetPage = settings.targetPage || "index"
     })
+  },
+
+  // 从设置页返回时语言可能已变，重新取词（不依赖内存缓存）
+  onShow() {
+    applyLang(this)
   },
 
   enterSchedule() {
@@ -73,7 +92,7 @@ export default {
     if (!ok) {
       // 运行时不提供任何退出入口时，明确告知用户改用系统手势，避免"点了没反应"
       var prompt = require("@system.prompt")
-      prompt.showToast({ message: "请用系统手势退出应用" })
+      prompt.showToast({ message: this.w.exitToast })
     }
   },
 

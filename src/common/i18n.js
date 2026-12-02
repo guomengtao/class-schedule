@@ -7,8 +7,10 @@
    2. 落盘偏好 'auto' 表示跟随系统；系统语言识别不了时兜底简体中文
       （用户以中文为主，兜底 en 更糟）。
 
-   宽度上限：192px 胶囊屏可用宽约 168px，行内标签与右侧开关/箭头同行，
-   故所有行文案 ≤ 10 个半角字符 / ≤ 6 个全角字符。
+   宽度上限（2026-12-02 实机实测）：192px 胶囊屏可用宽约 168px，行内标签与右侧
+   开关/箭头同行，故行文案 ≤ 9 个半角字符 / ≤ 4 个全角字符（原记 10/6 是估算，
+   实测 'Theme Color' 折行、'More Homes' 被截成 'omes'，已按 9/4 收敛）。
+   分组标题不受 28px 行标签约束，可放宽到 6 全角；仍超长时宁可改词不要压字号。
 */
 
 const DICT = {
@@ -156,8 +158,40 @@ function readPref(cb) {
 /* 语言偏好循环顺序：Auto → 简体 → 繁體 → English → 日本語 → Auto */
 const LOCALES = ['auto', 'zh-CN', 'zh-TW', 'en', 'ja-JP']
 
+/* 欢迎页（pages/welcome）文案块。单独成块而不是塞进 st：
+   该页只有 6 条、语义与设置页无交集，混在一起会让 st 越滚越大，
+   也便于以后按页面拆词表时整块搬走。 */
+const WC = {
+  'zh-CN': {
+    appName: 'Ev课程表', subtitle: '你的随身课程助手',
+    enter: '进入首页', settings: '设置', exit: '退出',
+    exitToast: '请用系统手势退出应用'
+  },
+  'zh-TW': {
+    appName: 'Ev課程表', subtitle: '你的隨身課程助手',
+    enter: '進入首頁', settings: '設定', exit: '退出',
+    exitToast: '請用系統手勢退出應用'
+  },
+  en: {
+    appName: 'EvClass', subtitle: 'Class Assistant',
+    enter: 'Enter Home', settings: 'Settings', exit: 'Exit',
+    exitToast: 'Use system gesture to exit'
+  },
+  'ja-JP': {
+    appName: 'Ev時間割', subtitle: '時間割アシスタント',
+    enter: 'ホームへ', settings: '設定', exit: '終了',
+    exitToast: 'システム操作で終了してください'
+  }
+}
+
+function getWC(lang) {
+  return WC[lang] || WC['zh-CN']
+}
+
 module.exports = {
   DICT: DICT,
+  WC: WC,
+  getWC: getWC,
   LOCALES: LOCALES,
   getT: getT,
   norm: norm,
