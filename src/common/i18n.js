@@ -270,6 +270,50 @@ function getPP(lang) {
   return PP[lang] || PP['zh-CN']
 }
 
+/* 反馈页（pages/feedback）词块。
+   14 条：页头/版本/两组分区标题/QQ 群说明/复制按钮/常见问题三条问答/两条 toast。
+   宽度按胶囊屏实测口径控：行标签 ≤4 全角或 ≤9 半角，分区标题可放宽到 6 全角。
+   ja 的「バージョン」5 全角会顶到行尾，故用单字「版」；en 用 Version（7 半角）。
+   copyFail 是拼接前缀，后面还会拼 URL，故自带尾随空格/冒号。 */
+const FB = {
+  'zh-CN': {
+    title: '反馈', ver: '版本', scan: '扫码反馈', qq: 'QQ 群', qqDesc: '群号在网页',
+    copy: '复制链接', faq: '常见问题',
+    q1: '课程不显示', q1a: '查周课表勾选',
+    q2: '备份与恢复', q2a: '设置里可备份',
+    q3: '主题怎么换', q3a: '设置里换主题',
+    copied: '网址已复制，请在手机打开', copyFail: '请手动记下 '
+  },
+  'zh-TW': {
+    title: '意見回饋', ver: '版本', scan: '掃碼回饋', qq: 'QQ 群', qqDesc: '群號在網頁',
+    copy: '複製連結', faq: '常見問題',
+    q1: '課程不顯示', q1a: '查週課表勾選',
+    q2: '備份與還原', q2a: '設定裡可備份',
+    q3: '主題怎麼換', q3a: '設定裡換主題',
+    copied: '網址已複製，請在手機開啟', copyFail: '請手動記下 '
+  },
+  en: {
+    title: 'Feedback', ver: 'Version', scan: 'Scan to Send', qq: 'QQ Group', qqDesc: 'ID on web',
+    copy: 'Copy Link', faq: 'FAQ',
+    q1: 'No Courses', q1a: 'Check week view',
+    q2: 'Backup', q2a: 'In Settings',
+    q3: 'Change Theme', q3a: 'In Settings',
+    copied: 'URL copied, open on phone', copyFail: 'Note this URL: '
+  },
+  'ja-JP': {
+    title: 'ご意見', ver: '版', scan: 'QRで送信', qq: 'QQグループ', qqDesc: '群番号はweb',
+    copy: 'リンクをコピー', faq: 'よくある質問',
+    q1: '授業が出ない', q1a: '週表示を確認',
+    q2: '保存と復元', q2a: '設定で可能',
+    q3: 'テーマ変更', q3a: '設定で変更',
+    copied: 'URLをコピーしました', copyFail: 'URLを控えて: '
+  }
+}
+
+function getFB(lang) {
+  return FB[lang] || FB['zh-CN']
+}
+
 module.exports = {
   DICT: DICT,
   WC: WC,
@@ -278,6 +322,8 @@ module.exports = {
   getFS: getFS,
   PP: PP,
   getPP: getPP,
+  FB: FB,
+  getFB: getFB,
   LOCALES: LOCALES,
   getT: getT,
   norm: norm,

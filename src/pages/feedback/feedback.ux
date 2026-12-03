@@ -6,7 +6,7 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">反馈</text>
+      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ f.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
@@ -14,41 +14,41 @@
       <!-- 只留版本一行（2026-10-24 用户裁定）：发布渠道与设备型号不给用户看。
            两者仍随反馈链接上报（?ch= / ?m=），排查用得到，但没有展示价值。 -->
       <div class="item-row">
-        <text class="item-label" style="color: {{ theme.text }}">版本</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ f.ver }}</text>
         <text class="item-value" style="color: {{ theme.textMuted }}">v{{ versionName }}</text>
       </div>
     </div>
 
     <div class="section" style="background-color: {{ theme.card }}">
-      <text class="sec-title" style="color: {{ theme.text }}">扫码反馈</text>
+      <text class="sec-title" style="color: {{ theme.text }}">{{ f.scan }}</text>
       <div class="qr-wrapper" style="background-color: #ffffff">
         <qrcode value="{{ feedbackUrl }}" style="color: #000000; background-color: #ffffff; width: 120px; height: 120px;"></qrcode>
       </div>
     </div>
 
     <div class="section" style="background-color: {{ theme.card }}">
-      <text class="sec-title" style="color: {{ theme.text }}">QQ 群</text>
-      <text class="sec-desc" style="color: {{ theme.textMuted }}">群号在网页</text>
+      <text class="sec-title" style="color: {{ theme.text }}">{{ f.qq }}</text>
+      <text class="sec-desc" style="color: {{ theme.textMuted }}">{{ f.qqDesc }}</text>
       <!-- ev-six 第 11 条：页面不展示 URL 正文（手环上 30+ 字符必然折成 5 行残句）。
            链接只保留在复制按钮背后，用户点一下就到手机端。 -->
       <div class="copy-btn" onclick="copyUrl" style="background-color: {{ theme.accent }}">
-        <text class="copy-text" style="color: #ffffff">复制链接</text>
+        <text class="copy-text" style="color: #ffffff">{{ f.copy }}</text>
       </div>
     </div>
 
     <div class="section" style="background-color: {{ theme.card }}">
-      <text class="sec-title" style="color: {{ theme.text }}">常见问题</text>
+      <text class="sec-title" style="color: {{ theme.text }}">{{ f.faq }}</text>
       <div class="faq-item">
-        <text class="faq-q" style="color: {{ theme.text }}">课程不显示</text>
-        <text class="faq-a" style="color: {{ theme.textMuted }}">查周课表勾选</text>
+        <text class="faq-q" style="color: {{ theme.text }}">{{ f.q1 }}</text>
+        <text class="faq-a" style="color: {{ theme.textMuted }}">{{ f.q1a }}</text>
       </div>
       <div class="faq-item">
-        <text class="faq-q" style="color: {{ theme.text }}">备份与恢复</text>
-        <text class="faq-a" style="color: {{ theme.textMuted }}">设置里可备份</text>
+        <text class="faq-q" style="color: {{ theme.text }}">{{ f.q2 }}</text>
+        <text class="faq-a" style="color: {{ theme.textMuted }}">{{ f.q2a }}</text>
       </div>
       <div class="faq-item">
-        <text class="faq-q" style="color: {{ theme.text }}">主题怎么换</text>
-        <text class="faq-a" style="color: {{ theme.textMuted }}">设置里换主题</text>
+        <text class="faq-q" style="color: {{ theme.text }}">{{ f.q3 }}</text>
+        <text class="faq-a" style="color: {{ theme.textMuted }}">{{ f.q3a }}</text>
       </div>
     </div>
 
@@ -63,9 +63,15 @@ var version = require("../../data/version.js")
 var device = require("@system.device")
 var clipboard = require("@system.clipboard")
 var prompt = require("@system.prompt")
+var I18N = require("../../common/i18n.js")
+
+/* 语言：与欢迎页/设置页同一套规则 —— 偏好从 storage 直读（Vela 按页目录分包，
+   跨页不共享模块实例），onShow 重取，保证从设置页切语言返回后本页立刻跟随。 */
+var F = I18N.getFB("zh-CN")
 
 export default {
   private: {
+    f: F,
     theme: {},
     iconTheme: "dark",
     versionName: version.versionName,
@@ -77,6 +83,7 @@ export default {
 
   onInit() {
     var self = this
+    this.applyLang()
     store.getTheme(function (t, themeName) {
       self.theme = t
       self.iconTheme = themeName === "dark" ? "dark" : "light"
@@ -93,6 +100,18 @@ export default {
     })
   },
 
+  // 从设置页返回时语言可能已变，重新取词（不依赖内存缓存）
+  onShow() {
+    this.applyLang()
+  },
+
+  applyLang() {
+    var self = this
+    I18N.readPref(function (pref) {
+      self.f = I18N.getFB(I18N.resolveLang(pref))
+    })
+  },
+
   buildUrl() {
     var base = "https://app-auth.gudq.com/feedback.html"
     var url = base
@@ -105,14 +124,15 @@ export default {
   },
 
   copyUrl() {
+    var self = this
     var url = "https://app-auth.gudq.com/feedback.html"
     clipboard.set({
       text: url,
       success: function () {
-        prompt.showToast({ message: "网址已复制，请在手机打开" })
+        prompt.showToast({ message: self.f.copied })
       },
       fail: function () {
-        prompt.showToast({ message: "请手动记下 " + url })
+        prompt.showToast({ message: self.f.copyFail + url })
       }
     })
   },
