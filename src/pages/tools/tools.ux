@@ -6,7 +6,7 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">工具</text>
+      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ t.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
@@ -16,22 +16,22 @@
          同时按手册红线 6 去掉行尾 › 箭头（箭头不承载信息，还吃掉半个字宽），可点性靠卡片底色。 -->
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row" onclick="openCountdownManage">
-        <text class="item-label" style="color: {{ theme.text }}">倒数日</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.countdown }}</text>
       </div>
       <div class="item-row" onclick="openVibrationLab">
-        <text class="item-label" style="color: {{ theme.text }}">震动调试</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.vibration }}</text>
       </div>
       <div class="item-row" onclick="openQRCodeGenerator">
-        <text class="item-label" style="color: {{ theme.text }}">二维码</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.qr }}</text>
       </div>
       <div class="item-row" onclick="openWorkdayInfo">
-        <text class="item-label" style="color: {{ theme.text }}">工作日</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.workday }}</text>
       </div>
       <div class="item-row" onclick="openStatistics">
-        <text class="item-label" style="color: {{ theme.text }}">数据统计</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.stats }}</text>
       </div>
       <div class="item-row" onclick="openDeviceInfo">
-        <text class="item-label" style="color: {{ theme.text }}">设备信息</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.device }}</text>
       </div>
     </div>
 
@@ -43,9 +43,15 @@
 <script>
 import router from "@system.router"
 const store = require("../../data/store.js")
+const I18N = require("../../common/i18n.js")
+
+/* 语言：偏好从 storage 直读（Vela 按页目录分包，跨页不共享模块实例），
+   onShow 重取，保证从设置页切语言返回后本页立刻跟随。 */
+var T = I18N.getTL("zh-CN")
 
 export default {
   private: {
+    t: T,
     iconTheme: "dark",
     theme: {
       bg: '#1a1a2e',
@@ -70,6 +76,7 @@ export default {
   },
 
   onInit() {
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -77,7 +84,15 @@ export default {
     })
   },
 
+  applyLang() {
+    var self = this
+    I18N.readPref(function (pref) {
+      self.t = I18N.getTL(I18N.resolveLang(pref))
+    })
+  },
+
   onShow() {
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) {
       self.updateIconSrc(themeName)

@@ -314,6 +314,26 @@ function getFB(lang) {
   return FB[lang] || FB['zh-CN']
 }
 
+/* 常用工具页（pages/tools）词块。
+   只有 7 条：页头 + 6 个行标签。该页行标签有硬约束——
+   卡片内可用 152px，28px 汉字约 1.33×字号，4 字=149px 贴边、5 字必被裁最后一字
+   （2026-10-23 真机实测）。故 ja 一律收到 2–4 全角：カウントダウン→残り日数、
+   デバイス情報→端末、データ統計→統計、振動テスト→振動調整。 */
+const TL = {
+  'zh-CN': { title: '工具', countdown: '倒数日', vibration: '震动调试', qr: '二维码',
+             workday: '工作日', stats: '数据统计', device: '设备信息' },
+  'zh-TW': { title: '工具', countdown: '倒數日', vibration: '震動調試', qr: '二維碼',
+             workday: '工作日', stats: '數據統計', device: '裝置資訊' },
+  en:      { title: 'Tools', countdown: 'Countdown', vibration: 'Vibration', qr: 'QR Code',
+             workday: 'Workdays', stats: 'Stats', device: 'Device' },
+  'ja-JP': { title: 'ツール', countdown: '残り日数', vibration: '振動調整', qr: 'QRコード',
+             workday: '平日', stats: '統計', device: '端末' }
+}
+
+function getTL(lang) {
+  return TL[lang] || TL['zh-CN']
+}
+
 module.exports = {
   DICT: DICT,
   WC: WC,
@@ -324,6 +344,8 @@ module.exports = {
   getPP: getPP,
   FB: FB,
   getFB: getFB,
+  TL: TL,
+  getTL: getTL,
   LOCALES: LOCALES,
   getT: getT,
   norm: norm,
