@@ -28,6 +28,12 @@
       <div class="row" onclick="toggleTheme">
         <text class="row-label" style="color: {{ theme.text }}">{{ t.theme }}</text>
       </div>
+      <!-- 应用内语言切换：默认「跟随系统」，选中即落盘 cs_locale，
+           各页 onShow 从 storage 读回，无需重启应用 -->
+      <div class="row info-row" onclick="openLangDrawer">
+        <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.lang }}</text>
+        <text class="info-value" style="color: {{ theme.text }}">{{ langLabel }}</text>
+      </div>
       <!-- 课程字号已迁至「首页设置」（pages/homepage-settings），本页不再持有字号入口，
            避免同一份 baseFontSize 出现两处可改（2026-10-23） -->
     </div>
@@ -140,6 +146,21 @@
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
+
+    <div class="lang-drawer" if="{{ showLang }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" onclick="closeLangDrawer">
+      <div class="theme-drawer-panel" style="position: absolute; left: 0; bottom: 0; width: 100%; background-color: {{ theme.card }}" onclick="stopBubble">
+        <div class="drawer-handle" style="background-color: {{ theme.border }}"></div>
+        <text class="drawer-title" style="color: {{ theme.text }}">{{ t.lang }}</text>
+        <div class="lang-list">
+          <div for="{{ langOptions }}" class="lang-item" onclick="selectLang($item.code)">
+            <text class="lang-name" style="color: {{ $item.selected ? theme.accent : theme.text }}">{{ $item.label }}</text>
+            <text class="lang-check" if="{{ $item.selected }}" style="color: {{ theme.accent }}">✓</text>
+          </div>
+        </div>
+        <input class="drawer-done" type="button" value="{{ t.done }}" onclick="closeLangDrawer"
+               style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -158,6 +179,26 @@ var L10N = I18N.getT("zh-CN").st
    构建好的数组，故语言变化必须重建行，不能只换词表。 */
 function themeName(key) {
   return L10N["th_" + key] || key
+}
+
+/* 语言名一律用各自语言的自称（简体中文 / 繁體中文 / English / 日本語），
+   不随界面语言翻译 —— 否则界面切到英文后「日本語」变成 "Japanese"，
+   用户反而找不到自己的母语。auto 项用当前词表的 langAuto。 */
+var LANG_LABELS = { "zh-CN": "简体中文", "zh-TW": "繁體中文", "en": "English", "ja-JP": "日本語" }
+
+function buildLangOptions(page, pref) {
+  var list = []
+  for (var i = 0; i < I18N.LOCALES.length; i++) {
+    var code = I18N.LOCALES[i]
+    list.push({
+      code: code,
+      label: code === "auto" ? (L10N.langAuto || "Auto") : (LANG_LABELS[code] || code),
+      selected: code === pref
+    })
+  }
+  page.langOptions = list
+  page.langPref = pref
+  page.langLabel = pref === "auto" ? (L10N.langAuto || "Auto") : (LANG_LABELS[pref] || pref)
 }
 
 function buildThemeRows(page) {
@@ -179,6 +220,7 @@ function applyLang(page) {
   I18N.readPref(function(pref) {
     L10N = I18N.getT(I18N.resolveLang(pref)).st
     page.t = L10N
+    buildLangOptions(page, pref)
     buildThemeRows(page)
   })
 }
@@ -219,6 +261,10 @@ export default {
     versionCode: 0,
     showPremiumDialog: false,
     showTheme: false,
+    showLang: false,
+    langPref: "auto",
+    langLabel: "",
+    langOptions: [],
     exitConfirm: false,
     t: L10N
   },
@@ -317,6 +363,24 @@ export default {
 
   toggleTheme() {
     this.showTheme = true
+  },
+
+  openLangDrawer() {
+    this.showLang = true
+  },
+
+  closeLangDrawer() {
+    this.showLang = false
+  },
+
+  /* 选中即落盘 + 立即重渲染整页（词表、主题名、语言行自身都要跟着换）。
+     其他页面各自 onShow 时从 storage 读回，无需在这里广播。 */
+  selectLang(code) {
+    var self = this
+    self.showLang = false
+    I18N.writePref(code, function() {
+      applyLang(self)
+    })
   },
 
   closeThemeDrawer() {
@@ -658,6 +722,39 @@ export default {
   line-height: 38px;
   text-align: center;
   margin-bottom: 4px;
+}
+
+.lang-drawer {
+  background-color: rgba(0, 0, 0, 0.55);
+  z-index: 1200;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.lang-list {
+  width: 100%;
+  flex-direction: column;
+  padding: 4px 0 6px 0;
+}
+
+.lang-item {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 8px;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.lang-name {
+  font-size: 26px;
+  line-height: 34px;
+}
+
+.lang-check {
+  font-size: 26px;
+  line-height: 34px;
 }
 
 .theme-row {

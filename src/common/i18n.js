@@ -19,6 +19,7 @@ const DICT = {
       title: '设置',
       grpPerson: '个人', grpSchedule: '课表', grpTool: '工具', grpData: '数据', grpAbout: '关于',
       nickname: '我的昵称', unset: '未设置', theme: '主题配色',
+      lang: '语言', langAuto: '跟随系统',
       homeSettings: '首页设置', moreHome: '更多首页', weekend: '周末',
       watchFace: '表盘样式', tools: '常用工具', phoneRemote: '手机遥控',
       backup: '备份恢复', reset: '重置数据',
@@ -37,6 +38,7 @@ const DICT = {
       title: '設定',
       grpPerson: '個人', grpSchedule: '課表', grpTool: '工具', grpData: '資料', grpAbout: '關於',
       nickname: '我的暱稱', unset: '未設定', theme: '主題配色',
+      lang: '語言', langAuto: '跟隨系統',
       homeSettings: '首頁設定', moreHome: '更多首頁', weekend: '週末',
       watchFace: '錶盤樣式', tools: '常用工具', phoneRemote: '手機遙控',
       backup: '備份還原', reset: '重設資料',
@@ -55,6 +57,7 @@ const DICT = {
       title: 'Settings',
       grpPerson: 'Profile', grpSchedule: 'Schedule', grpTool: 'Tools', grpData: 'Data', grpAbout: 'About',
       nickname: 'Nickname', unset: 'Not set', theme: 'Theme',
+      lang: 'Language', langAuto: 'System',
       homeSettings: 'Home', moreHome: 'More', weekend: 'Weekend',
       watchFace: 'Faces', tools: 'Toolbox', phoneRemote: 'Remote',
       backup: 'Backup', reset: 'Reset',
@@ -73,6 +76,7 @@ const DICT = {
       title: '設定',
       grpPerson: 'プロフィール', grpSchedule: '時間割', grpTool: 'ツール', grpData: 'データ', grpAbout: 'このアプリ',
       nickname: '名前', unset: '未設定', theme: 'テーマ',
+      lang: '言語', langAuto: '自動',
       homeSettings: 'ホーム', moreHome: '別ホーム', weekend: '週末',
       watchFace: '文字盤', tools: 'ツール集', phoneRemote: 'スマホ',
       backup: '保存復元', reset: '初期化',
@@ -133,6 +137,23 @@ function forPref(pref) {
 let MEM_PREF = null
 function setPref(pref) { MEM_PREF = pref }
 function getPref() { return MEM_PREF }
+
+/* 写落盘语言偏好（应用内语言切换用）。storage.set 失败时仍更新内存，
+   保证当前页立刻切语言，只是下次冷启动回到旧值 —— 不阻断交互。 */
+function writePref(pref, cb) {
+  const clean = String(pref || 'auto') === 'auto' ? 'auto' : (norm(pref) || 'auto')
+  MEM_PREF = clean
+  const done = function (ok) { if (typeof cb === 'function') cb(ok, clean) }
+  try {
+    const storage = require('@system.storage')
+    storage.set({
+      key: 'cs_locale',
+      value: clean,
+      success: function () { done(true) },
+      fail: function () { done(false) }
+    })
+  } catch (e) { done(false) }
+}
 
 /* 读落盘的语言偏好。各页 onShow 都调一次，不依赖内存缓存：
    Vela 分目录打包，模块实例跨页不共享（evbox 实测过首页切语言后返回仍是旧语言）。 */
@@ -265,5 +286,6 @@ module.exports = {
   forPref: forPref,
   setPref: setPref,
   getPref: getPref,
-  readPref: readPref
+  readPref: readPref,
+  writePref: writePref
 }
