@@ -201,7 +201,7 @@ const WC = {
   'ja-JP': {
     appName: 'Ev時間割', subtitle: '時間割アシスタント',
     enter: 'ホームへ', settings: '設定', exit: '終了',
-    exitToast: 'システム操作で終了してください'
+    exitToast: 'システム操作で終了'
   }
 }
 

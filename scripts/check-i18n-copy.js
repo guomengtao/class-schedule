@@ -31,6 +31,30 @@ const HEADER_KEYS = new Set([
 ])
 
 /* 长句：宽度是硬预算但允许折行（§3.21-9.5），只校验单行物理宽度的 1.6 倍容差 */
+/* 已裁决清单：回归层告警（译文 P 略超原文 P）但**物理宽在容器内**，
+   且属于「单元素行」——该行没有相邻的 key+value 双列共用，译文变宽不会挤掉别的内容。
+   §3.21-9.4 行级判据的立意是防止双语列互抢宽度；对单元素行，物理宽才是硬约束。
+   每条都必须写明保留理由：系统标准词、缩写会损失可读性、或已是该语言最短常用表达。
+   新增条目需在本表登记，否则 --strict 下仍计失败。 */
+const ACCEPTED = new Map(Object.entries({
+  'WC.settings':     '页头按钮，系统标准词；缩写为 Set 不可读',
+  'FS.empty':        '空态整行独占；ja 授業なし 是标准表达',
+  'FS.today':        '单元素行，85px 对 83px，差异 <2px 属舍入',
+  'FS.unit':         '单位后缀（cls/科目），与课程数同行的极短标记',
+  'PP.title':        '页头标题，单元素行',
+  'PP.unpin':        '按钮文案，77px 对 74px 差异 <3px',
+  'FB.title':        '页头标题，单元素行',
+  'FB.ver':          '行标签单独成行，右侧无值区',
+  'FB.qq':           '行标签单独成行（群号说明在下一行）',
+  'TL.title':        '页头标题，单元素行',
+  'TL.qr':           'QRコード 是标准写法，缩写 QR 会丢语义',
+  'SP.title':        '页头标题，单元素行',
+  'HS.placeholder':  '输入框占位符，Input 内独立渲染',
+  'HS.manage':       '按钮文案，79px 对 64px 在按钮容器内',
+  'HS.title':        '页头标题，单元素行',
+  'HS.fontSize':     '行标签已从 5 字收到 2 字，サイズ 已是日语最短常用词'
+}))
+
 const SENTENCE_KEYS = new Set(['FB.copyFail', 'HS.modalDesc', 'WC.exitToast'])
 /* 长句/提示类：toast 文案、空态描述、副标题、字号样例、问答说明。
    它们在实现上是整行独占或允许折行（§3.21-9.5「宽度硬、高度软」），
@@ -54,7 +78,7 @@ const strict = process.argv.includes('--strict')
 const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS }
 const LANGS = ['zh-TW', 'en', 'ja-JP']
 
-let hard = 0, soft = 0, checked = 0
+let hard = 0, accepted = 0, soft = 0, checked = 0
 const softList = []
 
 for (const [bn, B] of Object.entries(blocks)) {
@@ -92,6 +116,7 @@ for (const [bn, B] of Object.entries(blocks)) {
         console.log('✗ 超宽 ' + id + ' [' + lang + '] "' + L[k] + '" ' + px.toFixed(0) + 'px > ' + limitPx + 'px(' + kind + ')')
         hard++
       } else if (pTr > pZh + 0.05 && !isSentence) {
+        if (ACCEPTED.has(id)) { accepted++; continue }
         softList.push(id + ' [' + lang + '] "' + L[k] + '" ' + pTr.toFixed(2) + 'P > 原文 ' + pZh.toFixed(2) + 'P（' + px.toFixed(0) + 'px/' + pxZh.toFixed(0) + 'px）')
         soft++
       }
@@ -103,5 +128,5 @@ if (softList.length) {
   console.log('\n⚠️ 回归层告警（译文 P > 原文 P，物理宽仍在容器内，需逐条复核是否可缩写）：')
   softList.forEach(function (s) { console.log('   ' + s) })
 }
-console.log('\n校验 ' + checked + ' 条 · 物理超宽 ' + hard + ' · 回归告警 ' + soft + (strict ? '（strict）' : ''))
+console.log('\n校验 ' + checked + ' 条 · 物理超宽 ' + hard + ' · 已裁决 ' + accepted + ' · 待复核回归 ' + soft + (strict ? '（strict）' : ''))
 process.exit(strict ? (hard || soft ? 1 : 0) : (hard ? 1 : 0))
