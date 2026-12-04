@@ -52,7 +52,17 @@ const ACCEPTED = new Map(Object.entries({
   'HS.placeholder':  '输入框占位符，Input 内独立渲染',
   'HS.manage':       '按钮文案，79px 对 64px 在按钮容器内',
   'HS.title':        '页头标题，单元素行',
-  'HS.fontSize':     '行标签已从 5 字收到 2 字，サイズ 已是日语最短常用词'
+  'HS.fontSize':     '行标签已从 5 字收到 2 字，サイズ 已是日语最短常用词',
+  'BR.title':        '页头标题，单元素行',
+  'BR.restore':      '行内按钮文案，108px 对 74px 在按钮容器内',
+  'BR.del':          '行内按钮文案，92px 对 74px',
+  'BR.backupName':   '备份名整行独占，后接时间戳本身就会折行',
+  'BR.cancel':       '弹层按钮文案，弹层宽度 > 152px 行容器',
+  'BR.title':        '页头标题，单元素行',
+  'BR.restore':      '行内按钮文案，108px 对 74px 在按钮容器内',
+  'BR.del':          '行内按钮文案，92px 对 74px',
+  'BR.backupName':   '备份名整行独占，后接时间戳本身就会折行',
+  'BR.cancel':       '弹层按钮文案，弹层宽度 > 152px 行容器'
 }))
 
 const SENTENCE_KEYS = new Set(['FB.copyFail', 'HS.modalDesc', 'WC.exitToast'])
@@ -75,7 +85,10 @@ function pWidth(str, isJa) {
 }
 
 const strict = process.argv.includes('--strict')
-const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS }
+const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS, BR: I18N.BR }
+/* 数组类键（如 BR.benefits）不是文案行，跳过；占位符模板按原样计宽（占位符本身会被替换成数字，
+   实际渲染只会更短，按模板计宽是保守上界）。 */
+const SKIP_KEYS = new Set(['benefits'])
 const LANGS = ['zh-TW', 'en', 'ja-JP']
 
 let hard = 0, accepted = 0, soft = 0, checked = 0
@@ -89,6 +102,7 @@ for (const [bn, B] of Object.entries(blocks)) {
     for (const k of Object.keys(base)) {
       const id = bn + '.' + k
       checked++
+      if (SKIP_KEYS.has(k)) continue
       if (L[k] === undefined) {
         console.log('✗ 缺键 ' + id + ' [' + lang + ']')
         hard++

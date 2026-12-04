@@ -25,40 +25,40 @@
     <div class="hdr" if="{{ !showSheet && !showUpgrade }}">
       <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-        <text class="hdr-pill-t" style="color: {{ theme.text }}">备份</text>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ br.title }}</text>
       </div>
     </div>
 
     <div class="act-row" if="{{ !showSheet && !showUpgrade }}">
       <div class="btn-add" onclick="createBackup" style="background-color: {{ theme.accent }}">
-        <text class="btn-add-text" style="color: {{ theme.text }}">添加新备份</text>
+        <text class="btn-add-text" style="color: {{ theme.text }}">{{ br.addNew }}</text>
       </div>
     </div>
 
     <div class="list-head" if="{{ !showSheet && !showUpgrade }}">
-      <text class="section-title" style="color: {{ theme.textSecondary }}">已有备份</text>
+      <text class="section-title" style="color: {{ theme.textSecondary }}">{{ br.existing }}</text>
       <text class="ver-text" style="color: {{ theme.textMuted }}">v{{ versionText }}</text>
     </div>
 
     <scroll class="list-scroll" if="{{ !showSheet && !showUpgrade }}" scroll-y="{{true}}">
     <div class="empty-msg" if="{{ backupList.length === 0 }}">
-      <text class="empty-text" style="color: {{ theme.textMuted }}">暂无备份</text>
+      <text class="empty-text" style="color: {{ theme.textMuted }}">{{ br.empty }}</text>
     </div>
 
     <div class="backup-row" for="$item in backupList" style="background-color: {{ theme.card }}">
       <div class="backup-body">
         <text class="backup-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
-        <text class="backup-meta" style="color: {{ theme.textSecondary }}">{{ $item.courseCount }}门课程 · {{ $item.scheduleCount }}张课表</text>
+        <text class="backup-meta" style="color: {{ theme.textSecondary }}">{{ $item.meta }}</text>
         <!-- 晚课作为课表的一部分单独标出：老备份没有 rotationCount 字段，
              if 条件为假，不占位也不撑高卡片。 -->
-        <text class="backup-rot" if="{{ $item.rotationCount > 0 }}" style="color: {{ theme.textMuted }}">含晚课 {{ $item.rotationCount }} 套</text>
+        <text class="backup-rot" if="{{ $item.rotationCount > 0 }}" style="color: {{ theme.textMuted }}">{{ $item.rotText }}</text>
       </div>
       <div class="backup-actions">
         <div class="action-btn action-restore" onclick="confirmRestoreBackup($idx)" style="background-color: {{ theme.accent }}">
-          <text class="action-text" style="color: {{ theme.text }}">恢复</text>
+          <text class="action-text" style="color: {{ theme.text }}">{{ br.restore }}</text>
         </div>
         <div class="action-btn action-delete" onclick="confirmDeleteBackup($idx)" style="background-color: transparent">
-          <text class="action-text" style="color: {{ theme.deleteText }}">删除</text>
+          <text class="action-text" style="color: {{ theme.deleteText }}">{{ br.del }}</text>
         </div>
       </div>
     </div>
@@ -95,18 +95,18 @@
          这里复用本页 overlay-modal 的自绘弹层，同步改 showUpgrade 即可，零异步、零共享状态。 -->
     <div class="upgrade-screen" if="{{ showUpgrade }}" onclick="closeUpgrade">
       <div class="upgrade-card" onclick="stopBubble" style="background-color: {{ theme.card }}">
-        <text class="upgrade-title" style="color: {{ theme.accent }}">解锁备份</text>
-        <text class="upgrade-desc" style="color: {{ theme.textSecondary }}">备份与恢复是高级版功能</text>
+        <text class="upgrade-title" style="color: {{ theme.accent }}">{{ br.upgradeTitle }}</text>
+        <text class="upgrade-desc" style="color: {{ theme.textSecondary }}">{{ br.upgradeDesc }}</text>
         <div class="upgrade-benefits">
           <text class="upgrade-benefit" for="{{ upgradeBenefits }}" style="color: {{ theme.text }}">✓ {{ $item }}</text>
         </div>
         <!-- 按钮基础态为纵向堆叠：192 宽屏内两个 5 字按钮横排需 250px，物理放不下 -->
         <div class="upgrade-actions">
           <div class="upgrade-btn upgrade-btn-cancel" onclick="closeUpgrade" style="background-color: {{ theme.cardLight }}">
-            <text class="upgrade-btn-text" style="color: {{ theme.text }}">继续标准版</text>
+            <text class="upgrade-btn-text" style="color: {{ theme.text }}">{{ br.keepFree }}</text>
           </div>
           <div class="upgrade-btn upgrade-btn-primary" onclick="goActivate" style="background-color: {{ theme.accent }}">
-            <text class="upgrade-btn-text" style="color: {{ theme.text }}">立即解锁</text>
+            <text class="upgrade-btn-text" style="color: {{ theme.text }}">{{ br.unlock }}</text>
           </div>
         </div>
       </div>
@@ -121,6 +121,14 @@ var storage = require("@system.storage")
 const store = require("../../data/store.js")
 const database = require("../../data/database.js")
 const version = require("../../data/version.js")
+const I18N = require("../../common/i18n.js")
+
+/* 语言：偏好从 storage 直读（Vela 按页目录分包，跨页不共享模块实例），
+   onShow 重取，保证从设置页切语言返回后本页立刻跟随。
+   BR 为模块级当前词表，供 doCreateBackup / doRestore 等异步回调直接取词；
+   tpl 做占位符替换（{c} 课程数 / {t} 时间或总数 / {i} 进度 / {p} 百分比 …）。 */
+var BR = I18N.getBR("zh-CN")
+var tpl = I18N.tpl
 var BACKUP_LIST_KEY = "backup_list"
 var MAX_BACKUPS = 20
 
@@ -169,11 +177,13 @@ export default {
     isPremium: false,
     premiumChecked: false,
     showUpgrade: false,
-    upgradeBenefits: ["多份备份", "一键恢复", "防丢失", "永久使用"],
+    br: BR,
+    upgradeBenefits: BR.benefits,
   },
 
   onInit() {
     var self = this
+    this.applyLang()
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
     this.versionText = version.versionName
     this.loadBackupList()
@@ -193,6 +203,7 @@ export default {
 
   onShow() {
     var self = this
+    this.applyLang()
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
     this.loadBackupList()
     this.refreshPremium()
@@ -224,6 +235,32 @@ export default {
     router.back()
   },
 
+  /* 列表项显示文本由词表生成：原始数据存 _rawList（保持 storage 结构不变，
+     避免把 meta/rotText 这类显示字段写回备份 JSON），显示用 backupList。 */
+  applyLang() {
+    var self = this
+    I18N.readPref(function (pref) {
+      var d = I18N.getBR(I18N.resolveLang(pref))
+      BR = d
+      self.br = d
+      self.upgradeBenefits = d.benefits
+      self.applyListText()
+    })
+  },
+
+  applyListText() {
+    var raw = this._rawList || []
+    var out = []
+    for (var i = 0; i < raw.length; i++) {
+      var it = {}
+      for (var k in raw[i]) { it[k] = raw[i][k] }
+      it.meta = tpl(BR.meta, { c: it.courseCount || 0, s: it.scheduleCount || 0 })
+      it.rotText = tpl(BR.rot, { n: it.rotationCount || 0 })
+      out.push(it)
+    }
+    this.backupList = out
+  },
+
   loadBackupList() {
     var self = this
     storage.get({
@@ -231,17 +268,15 @@ export default {
       success: function(data) {
         try {
           var list = JSON.parse(data)
-          if (Array.isArray(list)) {
-            self.backupList = list
-          } else {
-            self.backupList = []
-          }
+          self._rawList = Array.isArray(list) ? list : []
+          self.applyListText()
         } catch (e) {
           self.backupList = []
         }
       },
       fail: function() {
-        self.backupList = []
+        self._rawList = []
+        self.applyListText()
       }
     })
   },
@@ -300,10 +335,10 @@ export default {
     // 用户会以为按钮没生效而重复点。
     self.busy = true
     self.openSheet({
-      title: "正在备份…",
+      title: BR.backing,
       ok: true,
       progress: true,
-      sub: "0/" + total + " 项 · 0%",
+      sub: tpl(BR.progress, { i: 0, t: total, p: 0 }),
       cancelText: "",
       btnText: ""
     })
@@ -314,7 +349,7 @@ export default {
         return
       }
       self.progressPct = Math.round(index / total * 100)
-      self.statusSub = index + "/" + total + " 项 · " + self.progressPct + "%"
+      self.statusSub = tpl(BR.progress, { i: index, t: total, p: self.progressPct })
       var key = DATA_KEYS[index]
       storage.get({
         key: key,
@@ -387,7 +422,7 @@ export default {
 
       var backupEntry = {
         id: now.getTime(),
-        name: "备份 " + timeStr,
+        name: tpl(BR.backupName, { t: timeStr }),
         time: timeStr,
         courseCount: courseCount,
         scheduleCount: scheduleCount,
@@ -406,13 +441,13 @@ export default {
       self.saveBackupList(list)
       self.busy = false
       self.openSheet({
-        title: "备份成功",
+        title: BR.backupOk,
         ok: true,
         progress: true,
         pct: 100,
-        sub: timeStr + " · " + courseCount + " 门课程 / " + scheduleCount + " 张课表",
+        sub: tpl(BR.backupOkSub, { t: timeStr, c: courseCount, s: scheduleCount }),
         cancelText: "",
-        btnText: "完成"
+        btnText: BR.done
       })
     }
 
@@ -426,7 +461,7 @@ export default {
     if (!backup || !backup.data) {
       self.restoreIndex = -1
       self.dialogType = ''
-      self.failStatus("备份数据无效")
+      self.failStatus(BR.invalid)
       return
     }
 
@@ -437,7 +472,7 @@ export default {
     if (total === 0) {
       self.restoreIndex = -1
       self.dialogType = ''
-      self.failStatus("备份数据为空")
+      self.failStatus(BR.emptyData)
       return
     }
 
@@ -447,10 +482,10 @@ export default {
     self.dialogType = ''
     self.busy = true
     self.openSheet({
-      title: "正在恢复…",
+      title: BR.restoring,
       ok: true,
       progress: true,
-      sub: "0/" + total + " 项 · 0%",
+      sub: tpl(BR.progress, { i: 0, t: total, p: 0 }),
       cancelText: "",
       btnText: ""
     })
@@ -494,23 +529,23 @@ export default {
       self.busy = false
       if (failed > 0) {
         self.openSheet({
-          title: "恢复完成，但 " + failed + " 项写入失败",
+          title: tpl(BR.restorePartial, { f: failed }),
           ok: false,
           progress: true,
           pct: 100,
-          sub: "成功 " + (total - failed) + "/" + total + " 项，建议再恢复一次",
+          sub: tpl(BR.restorePartialSub, { ok: total - failed, t: total }),
           cancelText: "",
-          btnText: "完成"
+          btnText: BR.done
         })
       } else {
         self.openSheet({
-          title: "恢复成功",
+          title: BR.restoreOk,
           ok: true,
           progress: true,
           pct: 100,
-          sub: "已写入 " + total + " 项 · " + (backup.time || ""),
+          sub: tpl(BR.restoreOkSub, { t: total, time: backup.time || "" }),
           cancelText: "",
-          btnText: "完成"
+          btnText: BR.done
         })
       }
       if (database.resetCache) database.resetCache()
@@ -553,13 +588,13 @@ export default {
         value: value,
         success: function() {
           self.progressPct = Math.round((i + 1) / total * 100)
-          self.statusSub = (i + 1) + "/" + total + " 项 · " + self.progressPct + "%"
+          self.statusSub = tpl(BR.progress, { i: i + 1, t: total, p: self.progressPct })
           saveKey(i + 1)
         },
         fail: function() {
           failed++
           self.progressPct = Math.round((i + 1) / total * 100)
-          self.statusSub = (i + 1) + "/" + total + " 项 · " + self.progressPct + "%"
+          self.statusSub = tpl(BR.progress, { i: i + 1, t: total, p: self.progressPct })
           saveKey(i + 1)
         }
       })
@@ -577,7 +612,7 @@ export default {
       progress: false,
       sub: "",
       cancelText: "",
-      btnText: "完成"
+      btnText: BR.done
     })
   },
 
@@ -607,13 +642,13 @@ export default {
     this.deleteName = item ? item.name : ''
     this.dialogType = 'delete'
     this.openSheet({
-      title: "确认删除",
-      desc: (item ? item.name : '') + " ？删除后不可恢复",
+      title: BR.confirmDel,
+      desc: tpl(BR.confirmDelDesc, { name: item ? item.name : "" }),
       ok: false,
       progress: false,
       sub: "",
-      cancelText: "取消",
-      btnText: "删除"
+      cancelText: BR.cancel,
+      btnText: BR.del
     })
   },
 
@@ -624,13 +659,13 @@ export default {
     this.restoreName = item ? item.name : ''
     this.dialogType = 'restore'
     this.openSheet({
-      title: "确认恢复",
-      desc: (item ? item.name : '') + " ？当前课表将被覆盖",
+      title: BR.confirmRes,
+      desc: tpl(BR.confirmResDesc, { name: item ? item.name : "" }),
       ok: true,
       progress: false,
       sub: "",
-      cancelText: "取消",
-      btnText: "恢复"
+      cancelText: BR.cancel,
+      btnText: BR.restore
     })
   },
 
@@ -647,12 +682,12 @@ export default {
     self.deleteIndex = -1
     self.dialogType = ''
     self.openSheet({
-      title: "备份已删除",
+      title: BR.deleted,
       ok: true,
       progress: false,
       sub: "",
       cancelText: "",
-      btnText: "完成"
+      btnText: BR.done
     })
   },
 
