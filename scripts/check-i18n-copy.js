@@ -76,7 +76,12 @@ const ACCEPTED = new Map(Object.entries({
   'AC.cancel':       '底部按钮文案，92px 对 74px 在 152px 按钮容器内',
   'CM.title':        '页头标题，单元素行，恰在 108px 头部容器内',
   'CM.clear':        '按钮文案，24px 字号下全消去 72px < 76px 按钮宽',
-  'CM.del':          '38px 方形删除键，en/ja 已改用 × 符号，仅中文 1 字'
+  'CM.del':          '38px 方形删除键，en/ja 已改用 × 符号，仅中文 1 字',
+  'SM.title':        '页头单元素标题，容器 108px，Sheets 92px 在容器内；英文单词压到 2 汉字宽（74px）不可达',
+  'SM.cancel':       '弹层取消键，Cancel 为最短通用词，92px 在弹层按钮容器内',
+  'SM.export':       '操作网格 90px 容器，Share 77px 在容器内（原「导出」2 字 74px 已是中文极限）',
+  'SM.night':        '操作网格 90px 容器，Night 77px 在容器内，无更短同义词',
+  'SM.stats':        '操作网格 90px 容器，Stats 77px 在容器内，无更短同义词'
 }))
 
 const SENTENCE_KEYS = new Set(['FB.copyFail', 'HS.modalDesc', 'WC.exitToast',
