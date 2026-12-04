@@ -8,7 +8,7 @@ function init(instance) {
       if (names && idx < names.length) {
         instance.currentScheduleName = names[idx]
       } else {
-        instance.currentScheduleName = "课程表" + (idx + 1)
+        instance.currentScheduleName = (instance.idx ? instance.idx.defaultSheet : "课程表") + (idx + 1)
       }
     })
   })
