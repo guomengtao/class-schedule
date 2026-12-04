@@ -128,7 +128,17 @@ const I18N = require("../../common/i18n.js")
    BR 为模块级当前词表，供 doCreateBackup / doRestore 等异步回调直接取词；
    tpl 做占位符替换（{c} 课程数 / {t} 时间或总数 / {i} 进度 / {p} 百分比 …）。 */
 var BR = I18N.getBR("zh-CN")
-var tpl = I18N.tpl
+
+/* tpl 在页面内自持而不复用 I18N.tpl：Vela 打包后的 exports 解析与 Node 有差异，
+   实测引用跨模块函数会导致首屏求值失败（白屏），页面内定义最稳。
+   用 split/join 而非 replaceAll，兼容 quark 的 JS 子集。 */
+function tpl(str, obj) {
+  var out = String(str)
+  for (var k in obj) {
+    out = out.split("{" + k + "}").join(String(obj[k]))
+  }
+  return out
+}
 var BACKUP_LIST_KEY = "backup_list"
 var MAX_BACKUPS = 20
 
@@ -252,8 +262,7 @@ export default {
     var raw = this._rawList || []
     var out = []
     for (var i = 0; i < raw.length; i++) {
-      var it = {}
-      for (var k in raw[i]) { it[k] = raw[i][k] }
+      var it = JSON.parse(JSON.stringify(raw[i]))
       it.meta = tpl(BR.meta, { c: it.courseCount || 0, s: it.scheduleCount || 0 })
       it.rotText = tpl(BR.rot, { n: it.rotationCount || 0 })
       out.push(it)
