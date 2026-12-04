@@ -30,6 +30,11 @@
         </div>
       </div>
     </scroll>
+    <!-- 滚动提示（手册 v7：9~14 行走 1.5 屏 + 底部滚动提示，不压字号）：
+         9 项 × 44px 行高 = 396px + 头部 80px > 490 屏，末项必然出屏。
+         这里只给一个不抢内容的底部箭头，热区与字号一律不动。 -->
+    <image if="{{ hasMore }}" class="scroll-hint"
+           src="/common/icons/{{ iconTheme }}/icon_chevron_down.png"></image>
   </div>
 </template>
 
@@ -62,6 +67,8 @@ export default {
     sp: SP,
     iconTheme: 'dark',
     items: flatItems,
+    // 一屏 8 行是设计容量（44px × 8 + 头部 ≈ 432px），第 9 行起提示可下滑
+    hasMore: flatItems.length > 8,
     // 首帧默认深色（与 tools.ux 同款），onInit 里由 store.getTheme 覆盖为当前主题
     theme: {
       bg: '#1a1a2e',
@@ -171,6 +178,16 @@ export default {
   width: 100%;
   min-height: 44px;
   padding: 3px 0;
+}
+
+/* 滚动提示：只放箭头，不铺底色、不挡触摸（高度仅 20px 贴底） */
+.scroll-hint {
+  position: absolute;
+  bottom: 2px;
+  left: 86px;
+  width: 20px;
+  height: 20px;
+  opacity: 0.55;
 }
 
 .item-label {
