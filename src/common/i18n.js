@@ -507,6 +507,7 @@ const AC = {
     location: '上课位置', locPlaceholder: '输入位置', cancel: '取消',
     save: '添加', saveConfirm: '确认',
     errCourse: '请选课程', errTime: '请设时间', errOverlap: '时间重叠', errSave: '保存失败',
+    inputTitle: '输入位置', inputPlaceholder: '点击输入位置, 例如: 301教室',
     days: ['日', '一', '二', '三', '四', '五', '六'],
     daysFull: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] },
   'zh-TW': { title: '新增', pickCourse: '選課程', weekday: '星期', timeSection: '上課時間',
@@ -514,6 +515,7 @@ const AC = {
     location: '上課位置', locPlaceholder: '輸入位置', cancel: '取消',
     save: '新增', saveConfirm: '確認',
     errCourse: '請選課程', errTime: '請設時間', errOverlap: '時間重疊', errSave: '儲存失敗',
+    inputTitle: '輸入位置', inputPlaceholder: '點擊輸入位置, 例如: 301教室',
     days: ['日', '一', '二', '三', '四', '五', '六'],
     daysFull: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] },
   en: { title: 'Add', pickCourse: 'Course', weekday: 'Day', timeSection: 'Time',
@@ -521,6 +523,7 @@ const AC = {
     location: 'Room', locPlaceholder: 'Room no.', cancel: 'Cancel',
     save: 'Add', saveConfirm: 'OK',
     errCourse: 'No course', errTime: 'Set time', errOverlap: 'Conflict', errSave: 'Not saved',
+    inputTitle: 'Room', inputPlaceholder: 'Room, e.g. 301',
     days: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
     daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
   'ja-JP': { title: '追加', pickCourse: '科目', weekday: '曜日', timeSection: '時間',
@@ -528,6 +531,7 @@ const AC = {
     location: '場所', locPlaceholder: '場所入力', cancel: '戻る',
     save: '追加', saveConfirm: '確認',
     errCourse: '科目選択', errTime: '時間設定', errOverlap: '時間重複', errSave: '保存失敗',
+    inputTitle: '場所', inputPlaceholder: '場所 例:301教室',
     days: ['日', '月', '火', '水', '木', '金', '土'],
     daysFull: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'] }
 }

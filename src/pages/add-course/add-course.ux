@@ -565,8 +565,8 @@ export default {
 
   showKeyboard() {
     var storage = require("@system.storage")
-    storage.set({ key: "chinese_input_title", value: "输入位置" })
-    storage.set({ key: "chinese_input_placeholder", value: "点击输入位置, 例如: 301教室" })
+    storage.set({ key: "chinese_input_title", value: this.ac.inputTitle })
+    storage.set({ key: "chinese_input_placeholder", value: this.ac.inputPlaceholder })
     storage.set({ key: "chinese_input_value", value: this.courseLocation || "" })
     storage.set({ key: "chinese_input_maxlen", value: "10" })
     storage.set({ key: "chinese_input_return_key", value: "chinese_input_result" })
