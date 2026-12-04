@@ -8,17 +8,17 @@
     <div class="hdr">
       <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-        <text class="hdr-pill-t" style="color: {{ theme.text }}">课表</text>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ sm.title }}</text>
       </div>
     </div>
 
     <div class="rename-bar" if="{{ editingIndex >= 0 }}" style="background-color: {{ theme.card }}">
       <div class="rename-display" onclick="startRename(editingIndex)" style="background-color: {{ theme.cardLight }}; border-color: {{ theme.accent }}">
-        <text class="rename-text" style="color: {{ theme.text }}">{{ editName || '输入新名称' }}</text>
+        <text class="rename-text" style="color: {{ theme.text }}">{{ editName || sm.namePlaceholder }}</text>
       </div>
       <div class="rename-btn-row">
-        <input class="rename-ok-btn" type="button" value="保存" onclick="finishEdit" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-        <input class="rename-cancel-btn" type="button" value="取消" onclick="cancelEdit" style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
+        <input class="rename-ok-btn" type="button" value="{{ sm.save }}" onclick="finishEdit" style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
+        <input class="rename-cancel-btn" type="button" value="{{ sm.cancel }}" onclick="cancelEdit" style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
 
@@ -36,16 +36,16 @@
       <text class="name" style="color: {{ $idx === currentIndex ? theme.accent : theme.text }}; font-weight: {{ $idx === currentIndex ? 'bold' : 'normal' }}">{{ $item.name }}</text>
     </div>
 
-    <text if="{{ list.length === 0 }}" class="empty-hint" style="color: {{ theme.textMuted }}; text-align: center; padding: 40px 10px;">暂无课程表，点击下方按钮创建</text>
+    <text if="{{ list.length === 0 }}" class="empty-hint" style="color: {{ theme.textMuted }}; text-align: center; padding: 40px 10px;">{{ sm.empty }}</text>
 
     <div class="add-section">
       <div class="add-btn" onclick="addSchedule" style="background-color: {{ theme.accent }}">
-        <text class="add-btn-text" style="color: {{ theme.bg }}; font-size: 20px; line-height: 28px; font-weight: bold;">+ 新增课程表</text>
+        <text class="add-btn-text" style="color: {{ theme.bg }}; font-size: 20px; line-height: 28px; font-weight: bold;">{{ sm.addSheet }}</text>
       </div>
     </div>
 
     <div class="footer-actions">
-      <text class="pin-link" onclick="pinToHome" style="color: {{ theme.textMuted }}; font-size: 20px;">固定到首页</text>
+      <text class="pin-link" onclick="pinToHome" style="color: {{ theme.textMuted }}; font-size: 20px;">{{ sm.pin }}</text>
     </div>
   </scroll>
 
@@ -59,15 +59,15 @@
 
         <div class="sheet-switch-btn" if="{{ sheetIndex !== currentIndex }}" onclick="sheetSwitch"
              style="background-color: {{ theme.accent }}">
-          <text class="sheet-switch-btn-text" style="color: {{ theme.bg }}">切换到该课表</text>
+          <text class="sheet-switch-btn-text" style="color: {{ theme.bg }}">{{ sm.switchTo }}</text>
         </div>
         <div class="sheet-switch-btn" if="{{ sheetIndex === currentIndex }}"
              style="background-color: {{ theme.btnSecondary }}">
-          <text class="sheet-switch-btn-text" style="color: {{ theme.textMuted }}">当前课程表</text>
+          <text class="sheet-switch-btn-text" style="color: {{ theme.textMuted }}">{{ sm.current }}</text>
         </div>
 
         <div class="sheet-switch-row" onclick="toggleHolidayReminder">
-          <text class="sheet-switch-label" style="color: {{ theme.text }}">假期提醒</text>
+          <text class="sheet-switch-label" style="color: {{ theme.text }}">{{ sm.holiday }}</text>
           <div class="switch-track"
                style="background-color: {{ holidayReminderOn ? theme.accent : theme.btnSecondary }}">
             <div class="switch-thumb"
@@ -78,31 +78,31 @@
 
         <div class="sheet-grid">
           <div class="sheet-btn" onclick="sheetRename" style="background-color: {{ theme.cardLight }}">
-            <text class="sheet-btn-text" style="color: {{ theme.text }}">重命名</text>
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sm.rename }}</text>
           </div>
           <div class="sheet-btn" onclick="sheetCopy" style="background-color: {{ theme.cardLight }}">
-            <text class="sheet-btn-text" style="color: {{ theme.text }}">复制</text>
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sm.copy }}</text>
           </div>
           <div class="sheet-btn" onclick="sheetExport" style="background-color: {{ theme.cardLight }}">
-            <text class="sheet-btn-text" style="color: {{ theme.text }}">导出</text>
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sm.export }}</text>
           </div>
           <div class="sheet-btn" onclick="sheetWeekView" style="background-color: {{ theme.cardLight }}">
-            <text class="sheet-btn-text" style="color: {{ theme.text }}">总览</text>
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sm.overview }}</text>
           </div>
           <div class="sheet-btn" onclick="sheetNightCourse" style="background-color: {{ theme.cardLight }}">
-            <text class="sheet-btn-text" style="color: {{ theme.text }}">晚课</text>
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sm.night }}</text>
           </div>
           <div class="sheet-btn" onclick="sheetStats" style="background-color: {{ theme.cardLight }}">
-            <text class="sheet-btn-text" style="color: {{ theme.text }}">统计</text>
+            <text class="sheet-btn-text" style="color: {{ theme.text }}">{{ sm.stats }}</text>
           </div>
           <div class="sheet-btn" if="{{ list.length > 1 }}" onclick="sheetDelete"
                style="background-color: {{ deleteConfirmIndex === sheetIndex ? theme.deleteText : theme.deleteBg }}">
-            <text class="sheet-btn-text" style="color: {{ deleteConfirmIndex === sheetIndex ? theme.text : theme.deleteText }}">删除</text>
+            <text class="sheet-btn-text" style="color: {{ deleteConfirmIndex === sheetIndex ? theme.text : theme.deleteText }}">{{ sm.del }}</text>
           </div>
         </div>
       </scroll>
 
-      <input class="sheet-close" type="button" value="取消" onclick="closeSheet"
+      <input class="sheet-close" type="button" value="{{ sm.cancel }}" onclick="closeSheet"
              style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
     </div>
   </div>
@@ -111,18 +111,18 @@
        style="position: absolute; left: 0; top: 0; width: 100%; height: 100%"
        onclick="dismissDialog">
     <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-      <text class="modal-title" style="color: {{ theme.accent }}">解锁高级版</text>
-      <text class="modal-desc" style="color: {{ theme.textSecondary }}">新增课表</text>
-      <text class="modal-desc" style="color: {{ theme.textSecondary }}">需要高级版</text>
+      <text class="modal-title" style="color: {{ theme.accent }}">{{ sm.unlockTitle }}</text>
+      <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ sm.unlockSub }}</text>
+      <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ sm.unlockReq }}</text>
       <div class="benefit-list">
-        <text class="benefit-item" style="color: {{ theme.text }}">多课表管理</text>
-        <text class="benefit-item" style="color: {{ theme.text }}">备份与恢复</text>
-        <text class="benefit-item" style="color: {{ theme.text }}">首页自定义</text>
-        <text class="benefit-item" style="color: {{ theme.text }}">多套主题</text>
+        <text class="benefit-item" style="color: {{ theme.text }}">{{ sm.b1 }}</text>
+        <text class="benefit-item" style="color: {{ theme.text }}">{{ sm.b2 }}</text>
+        <text class="benefit-item" style="color: {{ theme.text }}">{{ sm.b3 }}</text>
+        <text class="benefit-item" style="color: {{ theme.text }}">{{ sm.b4 }}</text>
       </div>
-      <input class="modal-btn-primary" type="button" value="立即解锁" onclick="goToPremium"
+      <input class="modal-btn-primary" type="button" value="{{ sm.unlockBtn }}" onclick="goToPremium"
              style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-      <input class="modal-btn-secondary" type="button" value="取消" onclick="dismissDialog"
+      <input class="modal-btn-secondary" type="button" value="{{ sm.cancel }}" onclick="dismissDialog"
              style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
     </div>
   </div>
@@ -136,10 +136,20 @@ var pinHelper = require("../../data/pin-helper.js")
 import prompt from "@system.prompt"
 const store = require("../../data/store.js")
 const database = require("../../data/database.js")
+const I18N = require("../../common/i18n.js")
 
 export default {
   private: {
     iconTheme: "dark",
+    /* 四语化：中文初值，applyLang() 在 onInit/onShow 覆盖。字面量避免 data 阶段引入模块依赖 */
+    sm: { title: "课表", save: "保存", cancel: "取消",
+      empty: "暂无课程表，点击下方按钮创建", addSheet: "+ 新增课程表", pin: "固定到首页",
+      switchTo: "切换到该课表", current: "当前课程表", holiday: "假期提醒",
+      rename: "重命名", copy: "复制", export: "导出", overview: "总览", night: "晚课", stats: "统计", del: "删除",
+      unlockTitle: "解锁高级版", unlockSub: "新增课表", unlockReq: "需要高级版",
+      b1: "多课表管理", b2: "备份与恢复", b3: "首页自定义", b4: "多套主题", unlockBtn: "立即解锁",
+      namePlaceholder: "输入新名称" },
+    lang: "zh-CN",
     list: [],
     currentIndex: 0,
     editingIndex: -1,
@@ -164,8 +174,30 @@ export default {
     }
   },
 
+  /* 语言解析：偏好存在 storage 的 cs_locale；auto/空值回落 zh-CN。
+     Vela 按页分包，模块实例不跨页共享，所以每页各自读一次。 */
+  applyLang() {
+    var self = this
+    var storage = require("@system.storage")
+    storage.get({
+      key: "cs_locale",
+      success: function(data) {
+        var lang = data || "zh-CN"
+        if (lang === "auto" || lang === "") { lang = "zh-CN" }
+        self.setLang(lang)
+      },
+      fail: function() { self.setLang("zh-CN") }
+    })
+  },
+
+  setLang(lang) {
+    this.lang = lang
+    this.sm = I18N.getSM(lang)
+  },
+
   onInit() {
     var self = this
+    this.applyLang()
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.updateIconSrc(themeName)
@@ -179,6 +211,7 @@ export default {
 
   onShow() {
     var self = this
+    this.applyLang()
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.updateIconSrc(themeName)
