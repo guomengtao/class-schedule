@@ -17,18 +17,27 @@ const I18N = require(path.join(__dirname, '..', 'src', 'common', 'i18n.js'))
 const FULL = /[\u3000-\u9fff\uff00-\uffef\u30a0-\u30ff]/
 
 /* 容器宽（px）：页面裸文 168 / 卡片行 152 / 头部标题 108（192−12×2−30−30） */
-const LIMIT = { page: 168, row: 152, header: 108 }
+/* btn：sheet 操作网格 48% 宽按钮，实测 77px、字号 24px；折算到 28px 基准 = 77×28/24 ≈ 90，
+   这样与其它键共用同一套「P × 28」计算，不必为 24px 单独开一条分支。 */
+const LIMIT = { page: 168, row: 152, header: 108, btn: 90 }
 
 /* 词块 → 默认容器 */
 const BLOCK_CONTAINER = {
-  WC: 'page', FS: 'row', PP: 'row', FB: 'row', TL: 'row', SP: 'row', HS: 'row'
+  WC: 'page', FS: 'row', PP: 'row', FB: 'row', TL: 'row', SP: 'row', HS: 'row',
+  CM: 'row', SM: 'row'
 }
 
 /* 头部标题（3 元素头部，可用 108px） */
 const HEADER_KEYS = new Set([
   'WC.title', 'FS.title', 'PP.title', 'FB.title', 'TL.title', 'SP.title', 'HS.title',
-  'FB.ver', 'SP.title'
+  'FB.ver', 'SP.title', 'CM.title', 'SM.title'
 ])
+
+/* 单元素窄按钮（sheet 操作网格）：容器 77px，不是整行 152px */
+const KEY_CONTAINER = {
+  'SM.rename': 'btn', 'SM.copy': 'btn', 'SM.export': 'btn',
+  'SM.overview': 'btn', 'SM.night': 'btn', 'SM.stats': 'btn', 'SM.del': 'btn'
+}
 
 /* 长句：宽度是硬预算但允许折行（§3.21-9.5），只校验单行物理宽度的 1.6 倍容差 */
 /* 已裁决清单：回归层告警（译文 P 略超原文 P）但**物理宽在容器内**，
@@ -94,7 +103,7 @@ function pWidth(str, isJa) {
 }
 
 const strict = process.argv.includes('--strict')
-const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS, BR: I18N.BR, AC: I18N.AC, CM: I18N.CM }
+const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS, BR: I18N.BR, AC: I18N.AC, CM: I18N.CM, SM: I18N.SM }
 /* 数组类键（如 BR.benefits）不是文案行，跳过；占位符模板按原样计宽（占位符本身会被替换成数字，
    实际渲染只会更短，按模板计宽是保守上界）。 */
 const SKIP_KEYS = new Set(['benefits', 'days', 'daysFull'])
@@ -118,7 +127,7 @@ for (const [bn, B] of Object.entries(blocks)) {
         continue
       }
       const fontPx = SMALL_KEYS.has(id) ? 24 : 28
-      const kind = HEADER_KEYS.has(id) ? 'header' : (BLOCK_CONTAINER[bn] || 'row')
+      const kind = HEADER_KEYS.has(id) ? 'header' : (KEY_CONTAINER[id] || BLOCK_CONTAINER[bn] || 'row')
       const isSentence = SENTENCE_KEYS.has(id) || SENTENCE_RE.test(k)
       const limitPx = LIMIT[kind] * (isSentence ? 1.6 : 1)
       const isJa = lang === 'ja-JP'

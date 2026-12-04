@@ -138,6 +138,16 @@ const store = require("../../data/store.js")
 const database = require("../../data/database.js")
 const I18N = require("../../common/i18n.js")
 
+/* 逻辑层文案走模块级缓存：storage 回调里 this 已不是页面实例，用 this.sm 会取到 undefined。
+   setLang() 同步刷新 CUR_SM，页面字段 sm 只负责模板绑定。
+   占位符函数在页面内自持——Vela 打包后跨模块取函数会解析为 undefined（备份恢复页白屏事故）。 */
+var CUR_SM = I18N.getSM("zh-CN")
+function smFmt(str, obj) {
+  var out = String(str)
+  for (var k in obj) { out = out.split("{" + k + "}").join(String(obj[k])) }
+  return out
+}
+
 export default {
   private: {
     iconTheme: "dark",
@@ -193,6 +203,7 @@ export default {
   setLang(lang) {
     this.lang = lang
     this.sm = I18N.getSM(lang)
+    CUR_SM = this.sm
   },
 
   onInit() {
@@ -392,7 +403,7 @@ export default {
       console.log("[toggle] store.setCurrentScheduleIndex success, calling database.setScheduleIndex")
       database.setScheduleIndex(idx, function() {
         console.log("[toggle] database.setScheduleIndex success, showing toast")
-        prompt.showToast({ message: "已切换到 " + self.list[idx].name })
+        prompt.showToast({ message: smFmt(CUR_SM.switched, { name: self.list[idx].name }) })
       })
     })
   },
@@ -402,7 +413,7 @@ export default {
     this.editingIndex = index
     this.editName = this.list[index].name
     var storage = require("@system.storage")
-    storage.set({ key: "chinese_input_title", value: "重命名课表", success: function() {} })
+    storage.set({ key: "chinese_input_title", value: CUR_SM.renameTitle, success: function() {} })
     storage.set({ key: "chinese_input_value", value: this.editName, success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: "10", success: function() {} })
     storage.set({ key: "chinese_input_return_key", value: "chinese_input_result", success: function() {
@@ -453,7 +464,7 @@ export default {
 
     var self = this
     store.setScheduleNames(names, function() {
-      prompt.showToast({ message: "已重命名" })
+      prompt.showToast({ message: CUR_SM.renamed })
       self.editingIndex = -1
       self.editName = ""
       self.loadData()
@@ -469,7 +480,7 @@ export default {
     if (!this.checkProAccess()) return
     var self = this
     var sourceName = this.list[index].name
-    var newName = sourceName + " (副本)"
+    var newName = sourceName + CUR_SM.copySuffix
     var newIndex = this.list.length
 
     var exists = false
@@ -480,12 +491,12 @@ export default {
       }
     }
     if (exists) {
-      newName = sourceName + " (副本" + newIndex + ")"
+      newName = sourceName + smFmt(CUR_SM.copySuffixN, { n: newIndex })
     }
 
     database.getAllCoursesWithIndex(index, function(sourceData) {
       if (!sourceData || sourceData.length === 0) {
-        prompt.showToast({ message: "源课表为空" })
+        prompt.showToast({ message: CUR_SM.errSrcEmpty })
         return
       }
 
@@ -495,7 +506,7 @@ export default {
       }
 
       if (totalCourses === 0) {
-        prompt.showToast({ message: "源课表无课程" })
+        prompt.showToast({ message: CUR_SM.errSrcNoCourse })
         return
       }
 
@@ -527,7 +538,7 @@ export default {
                 processed++
                 if (processed >= totalCourses) {
                   database.setScheduleIndex(self.currentIndex, function() {
-                    prompt.showToast({ message: hasError ? "复制部分失败" : "课程表已复制" })
+                    prompt.showToast({ message: hasError ? CUR_SM.copyFail : CUR_SM.copied })
                     self.loadData()
                   })
                 }
@@ -632,7 +643,7 @@ export default {
       }
 
       store.setScheduleNames(names, function() {
-        prompt.showToast({ message: "已删除 " + deletedName })
+        prompt.showToast({ message: smFmt(CUR_SM.deleted, { name: deletedName }) })
         self.closeSheet()
         if (needSwitch) {
           database.setScheduleIndex(0, function() {})
@@ -678,14 +689,14 @@ export default {
       for (var j = 0; j < 3; j++) {
         suffix += chars.charAt(Math.floor(Math.random() * chars.length))
       }
-      var candidate = "课程表" + suffix
+      var candidate = CUR_SM.defaultName + suffix
       if (names.indexOf(candidate) === -1) {
         newName = candidate
         break
       }
     }
     if (!newName) {
-      newName = "课程表" + Date.now().toString(36).slice(-3)
+      newName = CUR_SM.defaultName + Date.now().toString(36).slice(-3)
     }
     names.push(newName)
     var newIndex = names.length - 1
@@ -697,11 +708,11 @@ export default {
         key: STORAGE_KEY + "_" + newIndex,
         value: "[]",
         success: function() {
-          prompt.showToast({ message: "已添加 " + newName })
+          prompt.showToast({ message: smFmt(CUR_SM.added, { name: newName }) })
           self.loadData()
         },
         fail: function() {
-          prompt.showToast({ message: "已添加 " + newName })
+          prompt.showToast({ message: smFmt(CUR_SM.added, { name: newName }) })
           self.loadData()
         }
       })
@@ -721,7 +732,7 @@ export default {
   },
 
   pinToHome() {
-    pinHelper.pinPage("课程表管理", "/pages/schedule-manager")
+    pinHelper.pinPage(CUR_SM.pinName, "/pages/schedule-manager")
   },
 
   onDestroy() {
