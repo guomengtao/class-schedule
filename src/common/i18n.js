@@ -540,7 +540,39 @@ function getAC(lang) {
   return AC[lang] || AC['zh-CN']
 }
 
+/* 课程管理页（course-manager）。del 是每行的单字删除键，宽度只有 1 字，
+   英文用 Del（0.55×3≈1.65P）已是最短可用词；empty 与两条「再点一次」提示
+   按 §3.21-9 预缩：en 清空全部确认→Tap again all，ja 全消去/消去済み。 */
+const CM = {
+  'zh-CN': { title: '课程', clear: '清空', add: '+ 添加', del: '删', undo: '撤销',
+    empty: '暂无课程，点上方添加',
+    dup: '名称已存在', renamed: '已改名', added: '已添加',
+    delConfirm: '再点一次删除', deleted: '已删除', restored: '已恢复',
+    clearConfirm: '再点清空全部', cleared: '已清空' },
+  'zh-TW': { title: '課程', clear: '清空', add: '+ 新增', del: '刪', undo: '復原',
+    empty: '暫無課程，點上方新增',
+    dup: '名稱已存在', renamed: '已改名', added: '已新增',
+    delConfirm: '再點一次刪除', deleted: '已刪除', restored: '已復原',
+    clearConfirm: '再點清空全部', cleared: '已清空' },
+  en: { title: 'Courses', clear: 'Clear', add: '+ Add', del: 'Del', undo: 'Undo',
+    empty: 'No courses, tap +',
+    dup: 'Name exists', renamed: 'Renamed', added: 'Added',
+    delConfirm: 'Tap again', deleted: 'Deleted', restored: 'Restored',
+    clearConfirm: 'Tap again all', cleared: 'Cleared' },
+  'ja-JP': { title: '科目', clear: '全消去', add: '+ 追加', del: '削除', undo: '戻す',
+    empty: '科目なし、+で追加',
+    dup: '同名あり', renamed: '変更済み', added: '追加済み',
+    delConfirm: 'もう一度で削除', deleted: '削除済み', restored: '復元済み',
+    clearConfirm: 'もう一度で全消去', cleared: '消去済み' }
+}
+
+function getCM(lang) {
+  return CM[lang] || CM['zh-CN']
+}
+
 module.exports = {
+  CM: CM,
+  getCM: getCM,
   AC: AC,
   getAC: getAC,
   DICT: DICT,
