@@ -334,6 +334,81 @@ function getTL(lang) {
   return TL[lang] || TL['zh-CN']
 }
 
+/* 「更多首页」目录页（pages/schedule-panel）。页头 1 条 + 9 个栏目名。
+   栏目名以「路径末段」为键，data.js 完全不动（它只被本页引用，但改名会让
+   path/name 两套语义纠缠，按路径取词风险更低）。
+   约束同前：行标签 ≤4 全角 / ≤9 半角（容器 152px）。ja 一律压到 2–4 全角，
+   en 最长 'Remaining' / 'Countdown' / 'Full List' 均为 9 半角，贴上限。 */
+const SP = {
+  'zh-CN': { title: '栏目',
+    'schedule-panel-progress': '当前进度', 'schedule-panel-remaining': '剩余课程',
+    'schedule-panel-subject-color': '科目色卡', 'schedule-panel-countdown': '倒计时',
+    'countdown-panel': '倒数日', 'schedule-panel-dual-mode': '智能切换',
+    'schedule-panel-colorful': '多彩课表', 'schedule-panel-simple': '简易课表',
+    'full-schedule': '完整课表' },
+  'zh-TW': { title: '欄目',
+    'schedule-panel-progress': '當前進度', 'schedule-panel-remaining': '剩餘課程',
+    'schedule-panel-subject-color': '科目色卡', 'schedule-panel-countdown': '倒數計時',
+    'countdown-panel': '倒數日', 'schedule-panel-dual-mode': '智慧切換',
+    'schedule-panel-colorful': '多彩課表', 'schedule-panel-simple': '簡易課表',
+    'full-schedule': '完整課表' },
+  en: { title: 'Panels',
+    'schedule-panel-progress': 'Progress', 'schedule-panel-remaining': 'Remaining',
+    'schedule-panel-subject-color': 'Colors', 'schedule-panel-countdown': 'Countdown',
+    'countdown-panel': 'Events', 'schedule-panel-dual-mode': 'Auto',
+    'schedule-panel-colorful': 'Colorful', 'schedule-panel-simple': 'Simple',
+    'full-schedule': 'Full List' },
+  'ja-JP': { title: '項目',
+    'schedule-panel-progress': '進捗', 'schedule-panel-remaining': '残り授業',
+    'schedule-panel-subject-color': '科目色', 'schedule-panel-countdown': 'カウント',
+    'countdown-panel': '記念日', 'schedule-panel-dual-mode': '自動',
+    'schedule-panel-colorful': 'カラー', 'schedule-panel-simple': 'シンプル',
+    'full-schedule': '全科目' }
+}
+
+function getSP(lang) {
+  return SP[lang] || SP['zh-CN']
+}
+
+/* 首页设置页（pages/homepage-settings）。19 条静态文案，无 toast。
+   该页有两类宽度场景：
+   ① 行标签（快速添加/课程提醒/自定义/课程字号/钉首页/管理钉首页）走 4 全角 / 9 半角；
+   ② 弹窗标题、描述、权益列表不受行标签约束，但仍压短避免折行难看。 */
+const HS = {
+  'zh-CN': { title: '首页', quickAdd: '快速添加', statusBar: '课程提醒', custom: '自定义',
+    placeholder: '输入...', fontSize: '课程字号', fontSample: '数学 08:00',
+    scopeHint: '仅影响首页课程卡片', pinned: '钉首页', managePinned: '管理钉首页',
+    manage: '管理', modalTitle: '解锁高级版',
+    modalDesc: '一次性解锁，永久使用全部高级功能',
+    b1: '多课表管理', b2: '数据备份与恢复', b3: '首页自定义', b4: '多套主题',
+    unlock: '立即解锁', back: '返回' },
+  'zh-TW': { title: '首頁', quickAdd: '快速新增', statusBar: '課程提醒', custom: '自訂',
+    placeholder: '輸入...', fontSize: '課程字號', fontSample: '數學 08:00',
+    scopeHint: '僅影響首頁課程卡片', pinned: '釘首頁', managePinned: '管理釘首頁',
+    manage: '管理', modalTitle: '解鎖高級版',
+    modalDesc: '一次性解鎖，永久使用全部高級功能',
+    b1: '多課表管理', b2: '資料備份還原', b3: '首頁自訂', b4: '多套主題',
+    unlock: '立即解鎖', back: '返回' },
+  en: { title: 'Home', quickAdd: 'Quick Add', statusBar: 'Remind', custom: 'Custom',
+    placeholder: 'Enter...', fontSize: 'Font Size', fontSample: 'Math 08:00',
+    scopeHint: 'Home only', pinned: 'Pin Home', managePinned: 'Pin List',
+    manage: 'Manage', modalTitle: 'Unlock Pro',
+    modalDesc: 'One-time unlock, all premium features forever',
+    b1: 'Multi schedules', b2: 'Backup & restore', b3: 'Home widgets', b4: 'All themes',
+    unlock: 'Unlock Now', back: 'Back' },
+  'ja-JP': { title: 'ホーム', quickAdd: 'クイック', statusBar: '通知', custom: 'カスタム',
+    placeholder: '入力...', fontSize: '文字サイズ', fontSample: '数学 08:00',
+    scopeHint: 'ホームのみ', pinned: 'ピン留め', managePinned: 'ピン管理',
+    manage: '管理', modalTitle: '有料版を解除',
+    modalDesc: '一度の購入で全機能を永久に使えます',
+    b1: '複数時間割', b2: '保存と復元', b3: 'ホーム編集', b4: '全テーマ',
+    unlock: '解除する', back: '戻る' }
+}
+
+function getHS(lang) {
+  return HS[lang] || HS['zh-CN']
+}
+
 module.exports = {
   DICT: DICT,
   WC: WC,
@@ -346,6 +421,10 @@ module.exports = {
   getFB: getFB,
   TL: TL,
   getTL: getTL,
+  SP: SP,
+  getSP: getSP,
+  HS: HS,
+  getHS: getHS,
   LOCALES: LOCALES,
   getT: getT,
   norm: norm,

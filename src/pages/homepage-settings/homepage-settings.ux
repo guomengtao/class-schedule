@@ -6,20 +6,20 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">首页</text>
+      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ hs.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <div class="section section-first" style="background-color: {{ theme.card }}">
       <div class="item-row" onclick="toggleQuickAdd">
-        <text class="item-label" style="color: {{ theme.text }}">快速添加</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ hs.quickAdd }}</text>
         <div class="switch-track" style="background-color: {{ showQuickAdd ? theme.accent : theme.border }}">
           <div class="switch-thumb" style="left: {{ showQuickAdd ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
       </div>
       <div class="row-divider" style="background-color: {{ theme.border }}"></div>
       <div class="item-row item-row-last" onclick="toggleStatusBar">
-        <text class="item-label" style="color: {{ theme.text }}">课程提醒</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ hs.statusBar }}</text>
         <div class="switch-track" style="background-color: {{ showStatusBar ? theme.accent : theme.border }}">
           <div class="switch-thumb" style="left: {{ showStatusBar ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
@@ -28,7 +28,7 @@
 
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row" onclick="toggleCustomContent">
-        <text class="item-label" style="color: {{ theme.text }}">自定义</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ hs.custom }}</text>
         <div class="switch-track" style="background-color: {{ showCustomContent ? theme.accent : theme.border }}">
           <div class="switch-thumb" style="left: {{ showCustomContent ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
@@ -36,7 +36,7 @@
       <div if="{{ showCustomContent }}" class="sub-block">
         <div class="row-divider" style="background-color: {{ theme.border }}"></div>
         <div class="input-row" onclick="openCustomContentEdit">
-          <text class="input-text" style="color: {{ customContent ? theme.text : theme.textMuted }}">{{ customContent || '输入...' }}</text>
+          <text class="input-text" style="color: {{ customContent ? theme.text : theme.textMuted }}">{{ customContent || hs.placeholder }}</text>
         </div>
         <div class="preview-row" if="{{ customContent }}">
           <text class="preview-text" style="color: {{ theme.accent }}">{{ customContent }}</text>
@@ -46,7 +46,7 @@
 
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row" onclick="toggleFontSize">
-        <text class="item-label" style="color: {{ theme.text }}">课程字号</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ hs.fontSize }}</text>
         <div class="row-right">
           <text class="item-hint" style="color: {{ theme.textMuted }}">{{ displaySize }}px</text>
           <text class="fold-arrow" style="color: {{ theme.textMuted }}">{{ showFontSize ? 'v' : '›' }}</text>
@@ -60,15 +60,15 @@
           <input class="scale-btn" type="button" value="+" onclick="increaseFont" style="background-color: {{ theme.border }}; color: {{ theme.text }}" />
         </div>
         <div class="preview-box" style="background-color: {{ theme.cardLight }}">
-          <text class="preview-font" style="font-size: {{ displaySize }}px; color: {{ theme.text }}">数学 08:00</text>
+          <text class="preview-font" style="font-size: {{ displaySize }}px; color: {{ theme.text }}">{{ hs.fontSample }}</text>
         </div>
-        <text class="scope-hint" style="color: {{ theme.textMuted }}">仅影响首页课程卡片</text>
+        <text class="scope-hint" style="color: {{ theme.textMuted }}">{{ hs.scopeHint }}</text>
       </div>
     </div>
 
     <div class="section" style="background-color: {{ theme.card }}">
       <div class="item-row" onclick="togglePinnedBar">
-        <text class="item-label" style="color: {{ theme.text }}">钉首页</text>
+        <text class="item-label" style="color: {{ theme.text }}">{{ hs.pinned }}</text>
         <div class="switch-track" style="background-color: {{ showPinnedBar ? theme.accent : theme.border }}">
           <div class="switch-thumb" style="left: {{ showPinnedBar ? '22px' : '2px' }}; background-color: {{ theme.bg }}"></div>
         </div>
@@ -76,8 +76,8 @@
       <div if="{{ showPinnedBar }}" class="sub-block">
         <div class="row-divider" style="background-color: {{ theme.border }}"></div>
         <div class="item-row item-row-last" onclick="openPinnedPages">
-          <text class="item-label" style="color: {{ theme.text }}">管理钉首页</text>
-          <text class="item-hint" style="color: {{ theme.textMuted }}">管理</text>
+          <text class="item-label" style="color: {{ theme.text }}">{{ hs.managePinned }}</text>
+          <text class="item-hint" style="color: {{ theme.textMuted }}">{{ hs.manage }}</text>
         </div>
       </div>
     </div>
@@ -88,17 +88,17 @@
     <div class="overlay-modal" show="{{ showDialog }}" onclick="dismissDialog"
          style="position: absolute; left: 0; top: 0; width: 100%; height: 100%">
       <div class="modal-card" style="background-color: {{ theme.card }}" onclick="stopBubble">
-        <text class="modal-title" style="color: {{ theme.accent }}">解锁高级版</text>
-        <text class="modal-desc" style="color: {{ theme.textSecondary }}">一次性解锁，永久使用全部高级功能</text>
+        <text class="modal-title" style="color: {{ theme.accent }}">{{ hs.modalTitle }}</text>
+        <text class="modal-desc" style="color: {{ theme.textSecondary }}">{{ hs.modalDesc }}</text>
         <div class="benefit-list">
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 多课表管理</text>
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 数据备份与恢复</text>
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 首页自定义</text>
-          <text class="benefit-item" style="color: {{ theme.text }}">✓ 多套主题</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ hs.b1 }}</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ hs.b2 }}</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ hs.b3 }}</text>
+          <text class="benefit-item" style="color: {{ theme.text }}">✓ {{ hs.b4 }}</text>
         </div>
-        <input class="modal-btn-primary" type="button" value="立即解锁" onclick="goToPremium"
+        <input class="modal-btn-primary" type="button" value="{{ hs.unlock }}" onclick="goToPremium"
                style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
-        <input class="modal-btn-secondary" type="button" value="返回" onclick="goBack"
+        <input class="modal-btn-secondary" type="button" value="{{ hs.back }}" onclick="goBack"
                style="background-color: {{ theme.btnSecondary }}; color: {{ theme.btnSecondaryText }}" />
       </div>
     </div>
@@ -108,6 +108,11 @@
 <script>
 import router from "@system.router"
 const store = require("../../data/store.js")
+const I18N = require("../../common/i18n.js")
+
+/* 语言：偏好从 storage 直读（Vela 按页目录分包，跨页不共享模块实例），
+   onShow 重取，保证从设置页切语言返回后本页立刻跟随。 */
+var HS = I18N.getHS("zh-CN")
 
 const sizeLevels = [20, 28, 36, 48, 62, 76]
 
@@ -117,6 +122,7 @@ function dlog() {
 }
 export default {
   private: {
+    hs: HS,
     iconTheme: "dark",
     theme: store.DEFAULT_THEME,
     showQuickAdd: true,
@@ -130,6 +136,7 @@ export default {
   },
   onInit() {
     dlog("[HOMEPAGE-SETTINGS] onInit: page created")
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
     this.loadSettings()
@@ -139,9 +146,14 @@ export default {
   },
   onShow() {
     dlog("[HOMEPAGE-SETTINGS] onShow: page shown")
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) { self.theme = t; self.updateIconSrc(themeName) })
     this.loadSettings()
+  },
+  applyLang: function() {
+    var self = this
+    I18N.readPref(function(pref) { self.hs = I18N.getHS(I18N.resolveLang(pref)) })
   },
   updateIconSrc: function(themeName) {
     this.iconTheme = (themeName === "light" || themeName === "warm") ? "light" : "dark"

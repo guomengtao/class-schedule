@@ -18,7 +18,7 @@
           <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
             <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
           </div>
-          <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">栏目</text>
+          <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ sp.title }}</text>
           <div class="header-placeholder"></div>
         </div>
 
@@ -39,6 +39,12 @@ import router from '@system.router'
 import { tabsData } from './data.js'
 
 const store = require('../../data/store.js')
+const I18N = require('../../common/i18n.js')
+
+/* 语言：偏好从 storage 直读（Vela 按页目录分包，跨页不共享模块实例），
+   onShow 重取，保证从设置页切语言返回后本页立刻跟随。
+   栏目名以路径末段取词，data.js 的 name 只作兜底，源头不动。 */
+var SP = I18N.getSP('zh-CN')
 
 const flatItems = []
 for (let i = 0; i < tabsData.length; i++) {
@@ -53,6 +59,7 @@ for (let i = 0; i < tabsData.length; i++) {
 
 export default {
   private: {
+    sp: SP,
     iconTheme: 'dark',
     items: flatItems,
     // 首帧默认深色（与 tools.ux 同款），onInit 里由 store.getTheme 覆盖为当前主题
@@ -67,9 +74,28 @@ export default {
 
   onInit() {
     const self = this
+    this.applyLang()
     store.getTheme(function (t, themeName) {
       self.theme = t
       self.iconTheme = (themeName === 'light' || themeName === 'warm') ? 'light' : 'dark'
+    })
+  },
+
+  onShow() {
+    this.applyLang()
+  },
+
+  applyLang() {
+    var self = this
+    I18N.readPref(function (pref) {
+      var d = I18N.getSP(I18N.resolveLang(pref))
+      var out = []
+      for (var i = 0; i < flatItems.length; i++) {
+        var key = flatItems[i].path.split('/').pop()
+        out.push({ name: d[key] || flatItems[i].name, path: flatItems[i].path })
+      }
+      self.sp = d
+      self.items = out
     })
   },
 
