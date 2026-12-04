@@ -85,7 +85,7 @@ const DICT = {
       unlockTitle: '解除', unlockDesc: '永久解除', unlockBtn: '解除する', cancel: 'やめる',
       done: '完了',
       nickEdit: '名前編集', nickHint: '名前を入力',
-      exitToast: 'システム操作で終了してください',
+      exitToast: 'システム操作で終了',
       th_blue: 'ブルー', th_green: 'エメラルド', th_red: 'コーラル', th_dark: 'ナイト', th_gray: 'グレー',
       th_purple: 'パープル', th_light: 'ドーン', th_warm: 'ウォーム', th_forest: 'フォレスト', th_amber: 'アンバー'
     }
@@ -256,7 +256,7 @@ const PP = {
     title: 'Pinned', emptyTitle: 'No pinned pages',
     emptyDesc: 'Open a page, then pin it to Home.',
     unpin: 'Unpin', pinSelf: 'Pin page', unpinSelf: 'Unpin page',
-    pageName: 'Pinned Pages'
+    pageName: 'Pinned'
   },
   'ja-JP': {
     title: 'ピン', emptyTitle: 'ピン留めなし',
@@ -285,7 +285,7 @@ const FB = {
     copied: '网址已复制，请在手机打开', copyFail: '请手动记下 '
   },
   'zh-TW': {
-    title: '意見回饋', ver: '版本', scan: '掃碼回饋', qq: 'QQ 群', qqDesc: '群號在網頁',
+    title: '回饋', ver: '版本', scan: '掃碼回饋', qq: 'QQ 群', qqDesc: '群號在網頁',
     copy: '複製連結', faq: '常見問題',
     q1: '課程不顯示', q1a: '查週課表勾選',
     q2: '備份與還原', q2a: '設定裡可備份',
@@ -293,7 +293,7 @@ const FB = {
     copied: '網址已複製，請在手機開啟', copyFail: '請手動記下 '
   },
   en: {
-    title: 'Feedback', ver: 'Version', scan: 'Scan to Send', qq: 'QQ Group', qqDesc: 'ID on web',
+    title: 'Tell Us', ver: 'Version', scan: 'Scan', qq: 'QQ Group', qqDesc: 'ID on web',
     copy: 'Copy Link', faq: 'FAQ',
     q1: 'No Courses', q1a: 'Check week view',
     q2: 'Backup', q2a: 'In Settings',
@@ -302,7 +302,7 @@ const FB = {
   },
   'ja-JP': {
     title: 'ご意見', ver: '版', scan: 'QRで送信', qq: 'QQグループ', qqDesc: '群番号はweb',
-    copy: 'リンクをコピー', faq: 'よくある質問',
+    copy: 'コピー', faq: 'FAQ',
     q1: '授業が出ない', q1a: '週表示を確認',
     q2: '保存と復元', q2a: '設定で可能',
     q3: 'テーマ変更', q3a: '設定で変更',
@@ -324,8 +324,8 @@ const TL = {
              workday: '工作日', stats: '数据统计', device: '设备信息' },
   'zh-TW': { title: '工具', countdown: '倒數日', vibration: '震動調試', qr: '二維碼',
              workday: '工作日', stats: '數據統計', device: '裝置資訊' },
-  en:      { title: 'Tools', countdown: 'Countdown', vibration: 'Vibration', qr: 'QR Code',
-             workday: 'Workdays', stats: 'Stats', device: 'Device' },
+  en:      { title: 'Tools', countdown: 'Timer', vibration: 'Vibrate', qr: 'QR Code',
+             workday: 'Week', stats: 'Stats', device: 'Device' },
   'ja-JP': { title: 'ツール', countdown: '残り日数', vibration: '振動調整', qr: 'QRコード',
              workday: '平日', stats: '統計', device: '端末' }
 }
@@ -348,15 +348,15 @@ const SP = {
     'full-schedule': '完整课表' },
   'zh-TW': { title: '欄目',
     'schedule-panel-progress': '當前進度', 'schedule-panel-remaining': '剩餘課程',
-    'schedule-panel-subject-color': '科目色卡', 'schedule-panel-countdown': '倒數計時',
+    'schedule-panel-subject-color': '科目色卡', 'schedule-panel-countdown': '倒數',
     'countdown-panel': '倒數日', 'schedule-panel-dual-mode': '智慧切換',
     'schedule-panel-colorful': '多彩課表', 'schedule-panel-simple': '簡易課表',
     'full-schedule': '完整課表' },
   en: { title: 'Panels',
     'schedule-panel-progress': 'Progress', 'schedule-panel-remaining': 'Remaining',
-    'schedule-panel-subject-color': 'Colors', 'schedule-panel-countdown': 'Countdown',
+    'schedule-panel-subject-color': 'Colors', 'schedule-panel-countdown': 'Timer',
     'countdown-panel': 'Events', 'schedule-panel-dual-mode': 'Auto',
-    'schedule-panel-colorful': 'Colorful', 'schedule-panel-simple': 'Simple',
+    'schedule-panel-colorful': 'Colors', 'schedule-panel-simple': 'Simple',
     'full-schedule': 'Full List' },
   'ja-JP': { title: '項目',
     'schedule-panel-progress': '進捗', 'schedule-panel-remaining': '残り授業',
@@ -391,10 +391,10 @@ const HS = {
     unlock: '立即解鎖', back: '返回' },
   en: { title: 'Home', quickAdd: 'Quick Add', statusBar: 'Remind', custom: 'Custom',
     placeholder: 'Enter...', fontSize: 'Size', fontSample: 'Math 08:00',
-    scopeHint: 'Home only', pinned: 'Pin Home', managePinned: 'Pin List',
+    scopeHint: 'Home only', pinned: 'Pin', managePinned: 'Pin List',
     manage: 'Manage', modalTitle: 'Unlock Pro',
-    modalDesc: 'One-time unlock, all premium features forever',
-    b1: 'Multi schedules', b2: 'Backup & restore', b3: 'Home widgets', b4: 'All themes',
+    modalDesc: 'One-time unlock, all features forever',
+    b1: 'Schedules', b2: 'Backup & restore', b3: 'Home widgets', b4: 'All themes',
     unlock: 'Unlock Now', back: 'Back' },
   'ja-JP': { title: 'ホーム', quickAdd: 'クイック', statusBar: '通知', custom: 'カスタム',
     placeholder: '入力...', fontSize: 'サイズ', fontSample: '数学 08:00',

@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/* 四语文案宽度校验（总纲 §3.21 第 9 条「多语言文案长度铁律」的执行版）
+ *
+ * 判据分两层：
+ *   ①物理层（硬失败）：译文像素宽 ≤ 容器可用宽。像素 = P 合计 × 字号。
+ *      1 全角汉字 = 1.33P（日语按 1.0P，见 §3.21-9.6），字母/数字 0.55P，空格 0.3P。
+ *   ②回归层（告警）：同一 UI 行的译文总 P ≤ 原文总 P（§3.21-9.4）。
+ *      原文远窄于容器时（如 2 字标题），该判据会过度约束，故只告警不失败；
+ *      但清单必须逐条复核，改动时优先走「缩写词」。
+ *
+ * 用法：node scripts/check-i18n-copy.js [--strict]
+ *   --strict 时回归层也计为失败（发布前建议开启）
+ */
+const path = require('path')
+const I18N = require(path.join(__dirname, '..', 'src', 'common', 'i18n.js'))
+
+const FULL = /[\u3000-\u9fff\uff00-\uffef\u30a0-\u30ff]/
+
+/* 容器宽（px）：页面裸文 168 / 卡片行 152 / 头部标题 108（192−12×2−30−30） */
+const LIMIT = { page: 168, row: 152, header: 108 }
+
+/* 词块 → 默认容器 */
+const BLOCK_CONTAINER = {
+  WC: 'page', FS: 'row', PP: 'row', FB: 'row', TL: 'row', SP: 'row', HS: 'row'
+}
+
+/* 头部标题（3 元素头部，可用 108px） */
+const HEADER_KEYS = new Set([
+  'WC.title', 'FS.title', 'PP.title', 'FB.title', 'TL.title', 'SP.title', 'HS.title',
+  'FB.ver', 'SP.title'
+])
+
+/* 长句：宽度是硬预算但允许折行（§3.21-9.5），只校验单行物理宽度的 1.6 倍容差 */
+const SENTENCE_KEYS = new Set(['FB.copyFail', 'HS.modalDesc', 'WC.exitToast'])
+/* 长句/提示类：toast 文案、空态描述、副标题、字号样例、问答说明。
+   它们在实现上是整行独占或允许折行（§3.21-9.5「宽度硬、高度软」），
+   只校验是否超出容器的 1.6 倍，不参与行级回归判据。 */
+const SENTENCE_RE = /(toast|Toast|copied|copyFail|desc|Desc|subtitle|hint|Hint|sample|Sample|q\d+a)$/
+
+/* 24px 次级文字（告警行、hint）：容器不变，但每 P 折算更小 */
+const SMALL_KEYS = new Set(['FB.qqDesc', 'HS.scopeHint', 'HS.manage', 'FB.q1', 'FB.q2', 'FB.q3'])
+
+function pWidth(str, isJa) {
+  let t = 0
+  for (const ch of str) {
+    if (/\s/.test(ch)) t += 0.3
+    else if (FULL.test(ch)) t += (isJa ? 1.0 : 1.33)
+    else t += 0.55
+  }
+  return t
+}
+
+const strict = process.argv.includes('--strict')
+const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS }
+const LANGS = ['zh-TW', 'en', 'ja-JP']
+
+let hard = 0, soft = 0, checked = 0
+const softList = []
+
+for (const [bn, B] of Object.entries(blocks)) {
+  if (!B) continue
+  const base = B['zh-CN'] || {}
+  for (const lang of LANGS) {
+    const L = B[lang] || {}
+    for (const k of Object.keys(base)) {
+      const id = bn + '.' + k
+      checked++
+      if (L[k] === undefined) {
+        console.log('✗ 缺键 ' + id + ' [' + lang + ']')
+        hard++
+        continue
+      }
+      const fontPx = SMALL_KEYS.has(id) ? 24 : 28
+      const kind = HEADER_KEYS.has(id) ? 'header' : (BLOCK_CONTAINER[bn] || 'row')
+      const isSentence = SENTENCE_KEYS.has(id) || SENTENCE_RE.test(k)
+      const limitPx = LIMIT[kind] * (isSentence ? 1.6 : 1)
+      const isJa = lang === 'ja-JP'
+      const px = pWidth(L[k], isJa) * fontPx
+      const pxZh = pWidth(base[k], false) * fontPx
+      const pTr = pWidth(L[k], isJa), pZh = pWidth(base[k], false)
+
+      /* 归零点：原文自己就超单行限制 → 该元素本就是多行/宽容器（弹窗、空态描述），
+         绝对宽度不再是判据，只约束「译文不宽于原文」（原文已过真机验收）。 */
+      if (pxZh > limitPx + 0.5) {
+        if (px > pxZh + 0.5) {
+          console.log('✗ 宽于原文 ' + id + ' [' + lang + '] "' + L[k] + '" ' + px.toFixed(0) + 'px > 原文 ' + pxZh.toFixed(0) + 'px')
+          hard++
+        }
+        continue
+      }
+      if (px > limitPx + 0.5) {
+        console.log('✗ 超宽 ' + id + ' [' + lang + '] "' + L[k] + '" ' + px.toFixed(0) + 'px > ' + limitPx + 'px(' + kind + ')')
+        hard++
+      } else if (pTr > pZh + 0.05 && !isSentence) {
+        softList.push(id + ' [' + lang + '] "' + L[k] + '" ' + pTr.toFixed(2) + 'P > 原文 ' + pZh.toFixed(2) + 'P（' + px.toFixed(0) + 'px/' + pxZh.toFixed(0) + 'px）')
+        soft++
+      }
+    }
+  }
+}
+
+if (softList.length) {
+  console.log('\n⚠️ 回归层告警（译文 P > 原文 P，物理宽仍在容器内，需逐条复核是否可缩写）：')
+  softList.forEach(function (s) { console.log('   ' + s) })
+}
+console.log('\n校验 ' + checked + ' 条 · 物理超宽 ' + hard + ' · 回归告警 ' + soft + (strict ? '（strict）' : ''))
+process.exit(strict ? (hard || soft ? 1 : 0) : (hard ? 1 : 0))
