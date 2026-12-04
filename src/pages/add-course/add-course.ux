@@ -6,13 +6,13 @@
     <div class="hdr">
       <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-        <text class="hdr-pill-t" style="color: {{ theme.text }}">添加</text>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ ac.title }}</text>
       </div>
     </div>
 
     <scroll class="content-scroll" scroll-y="true">
       <!-- 选课程：删掉原「管理」按钮（与末尾 + 卡同一入口，纯冗余占位） -->
-      <text class="section-title" style="color: {{ theme.text }}">选课程</text>
+      <text class="section-title" style="color: {{ theme.text }}">{{ ac.pickCourse }}</text>
       <scroll class="course-scroll" scroll-x="true">
         <div class="course-item"
              for="{{ (idx, c) in presetCourses }}"
@@ -29,48 +29,48 @@
 
       <!-- 首屏放三个「真会改」的字段：课程、星期、位置。
            时间由所选课程自动带出，改得最少，沉到最下方，避免首屏被两张时间卡吃掉。 -->
-      <text class="section-title" style="color: {{ theme.text }}">星期</text>
+      <text class="section-title" style="color: {{ theme.text }}">{{ ac.weekday }}</text>
       <scroll scroll-x="true" class="weekday-scroll" id="weekdayScroll" scroll-left="{{ weekdayScrollLeft }}">
         <div class="weekday-row">
           <div class="weekday-btn" onclick="selectDay(1)"
                style="background-color: {{ dayIndex === 1 ? theme.accent : theme.card }}">
-            <text class="weekday-text" style="color: {{ dayIndex === 1 ? theme.bg : theme.text }}">一</text>
+            <text class="weekday-text" style="color: {{ dayIndex === 1 ? theme.bg : theme.text }}">{{ dayText1 }}</text>
           </div>
           <div class="weekday-btn" onclick="selectDay(2)"
                style="background-color: {{ dayIndex === 2 ? theme.accent : theme.card }}">
-            <text class="weekday-text" style="color: {{ dayIndex === 2 ? theme.bg : theme.text }}">二</text>
+            <text class="weekday-text" style="color: {{ dayIndex === 2 ? theme.bg : theme.text }}">{{ dayText2 }}</text>
           </div>
           <div class="weekday-btn" onclick="selectDay(3)"
                style="background-color: {{ dayIndex === 3 ? theme.accent : theme.card }}">
-            <text class="weekday-text" style="color: {{ dayIndex === 3 ? theme.bg : theme.text }}">三</text>
+            <text class="weekday-text" style="color: {{ dayIndex === 3 ? theme.bg : theme.text }}">{{ dayText3 }}</text>
           </div>
           <div class="weekday-btn" onclick="selectDay(4)"
                style="background-color: {{ dayIndex === 4 ? theme.accent : theme.card }}">
-            <text class="weekday-text" style="color: {{ dayIndex === 4 ? theme.bg : theme.text }}">四</text>
+            <text class="weekday-text" style="color: {{ dayIndex === 4 ? theme.bg : theme.text }}">{{ dayText4 }}</text>
           </div>
           <div class="weekday-btn" onclick="selectDay(5)"
                style="background-color: {{ dayIndex === 5 ? theme.accent : theme.card }}">
-            <text class="weekday-text" style="color: {{ dayIndex === 5 ? theme.bg : theme.text }}">五</text>
+            <text class="weekday-text" style="color: {{ dayIndex === 5 ? theme.bg : theme.text }}">{{ dayText5 }}</text>
           </div>
           <div class="weekday-btn" onclick="selectDay(6)"
                style="background-color: {{ dayIndex === 6 ? theme.accent : theme.card }}">
-            <text class="weekday-text" style="color: {{ dayIndex === 6 ? theme.bg : theme.text }}">六</text>
+            <text class="weekday-text" style="color: {{ dayIndex === 6 ? theme.bg : theme.text }}">{{ dayText6 }}</text>
           </div>
           <div class="weekday-btn" onclick="selectDay(0)"
                style="background-color: {{ dayIndex === 0 ? theme.accent : theme.card }}">
-            <text class="weekday-text" style="color: {{ dayIndex === 0 ? theme.bg : theme.text }}">日</text>
+            <text class="weekday-text" style="color: {{ dayIndex === 0 ? theme.bg : theme.text }}">{{ dayText0 }}</text>
           </div>
         </div>
       </scroll>
 
       <!-- 上课时间：两张卡（开始/结束），卡内时、分两列，值下方各自 −/+。
            原设计 4 个 label 独占整行 + 4 行按钮 = 328px，现为 2×(34+34+44) 共 224px。 -->
-      <text class="section-title" style="color: {{ theme.text }}">上课时间</text>
+      <text class="section-title" style="color: {{ theme.text }}">{{ ac.timeSection }}</text>
       <div class="time-card" style="background-color: {{ theme.card }}">
-        <text class="time-head" style="color: {{ theme.text }}">开始</text>
+        <text class="time-head" style="color: {{ theme.text }}">{{ ac.start }}</text>
         <div class="time-grid">
           <div class="time-col">
-            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(startHour) }}时</text>
+            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(startHour) }}{{ ac.hourUnit }}</text>
             <div class="step-pair">
               <input class="step-btn" type="button" value="-" onclick="decreaseStartHour"
                      style="background-color: {{ theme.cardLight }}; color: {{ theme.accent }}" />
@@ -79,7 +79,7 @@
             </div>
           </div>
           <div class="time-col">
-            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(startMin) }}分</text>
+            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(startMin) }}{{ ac.minUnit }}</text>
             <div class="step-pair">
               <input class="step-btn" type="button" value="-" onclick="decreaseStartMin"
                      style="background-color: {{ theme.cardLight }}; color: {{ theme.accent }}" />
@@ -90,10 +90,10 @@
         </div>
       </div>
       <div class="time-card" style="background-color: {{ theme.card }}">
-        <text class="time-head" style="color: {{ theme.text }}">结束</text>
+        <text class="time-head" style="color: {{ theme.text }}">{{ ac.end }}</text>
         <div class="time-grid">
           <div class="time-col">
-            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(endHour) }}时</text>
+            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(endHour) }}{{ ac.hourUnit }}</text>
             <div class="step-pair">
               <input class="step-btn" type="button" value="-" onclick="decreaseEndHour"
                      style="background-color: {{ theme.cardLight }}; color: {{ theme.accent }}" />
@@ -102,7 +102,7 @@
             </div>
           </div>
           <div class="time-col">
-            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(endMin) }}分</text>
+            <text class="time-val" style="color: {{ theme.text }}">{{ padZero(endMin) }}{{ ac.minUnit }}</text>
             <div class="step-pair">
               <input class="step-btn" type="button" value="-" onclick="decreaseEndMin"
                      style="background-color: {{ theme.cardLight }}; color: {{ theme.accent }}" />
@@ -111,11 +111,12 @@
             </div>
           </div>
         </div>
-      </div>      <text class="section-title" style="color: {{ theme.text }}">上课位置</text>
+      </div>
+      <text class="section-title" style="color: {{ theme.text }}">{{ ac.location }}</text>
       <div class="input-box" onclick="showKeyboard" style="background-color: {{ theme.card }}">
         <text class="input-text {{ courseLocation ? '' : 'input-placeholder' }}"
               style="color: {{ courseLocation ? theme.text : theme.textSecondary }}">
-          {{ courseLocation || '输入位置' }}
+          {{ courseLocation || ac.locPlaceholder }}
         </text>
       </div>
 
@@ -129,7 +130,7 @@
     </div>
 
     <div class="bottom-bar">
-      <input class="cancel-btn" type="button" value="取消" onclick="goBack"
+      <input class="cancel-btn" type="button" value="{{ ac.cancel }}" onclick="goBack"
              style="background-color: {{ theme.cardLight }}; color: {{ theme.text }}" />
       <input class="save-btn" type="button" value="{{ saveLabel }}" onclick="saveCourse"
              style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
@@ -141,6 +142,7 @@
 import router from "@system.router"
 var store = require("../../data/store.js")
 var database = require("../../data/database.js")
+var I18N = require("../../common/i18n.js")
 
 var COURSE_LIST_KEY = "course_preset_list"
 var MIN_STEP = 5   // 分钟步进：课程表时间全为 5 的倍数，±1 需点 30 次不可用
@@ -201,6 +203,14 @@ export default {
     isSaving: false,
     conflictConfirmed: false,
     tipText: "",
+    /* 四语化：初值取中文，applyLang() 在 onInit/onShow 双入口按 storage 的 cs_locale 覆盖。
+       先给字面量而不是直接调 I18N，避免 data 阶段引入模块依赖导致首帧异常。 */
+    ac: { title: "添加", pickCourse: "选课程", weekday: "星期", timeSection: "上课时间",
+      start: "开始", end: "结束", hourUnit: "时", minUnit: "分",
+      location: "上课位置", locPlaceholder: "输入位置", cancel: "取消",
+      save: "添加", saveConfirm: "确认" },
+    dayText0: "日", dayText1: "一", dayText2: "二", dayText3: "三",
+    dayText4: "四", dayText5: "五", dayText6: "六",
     tipColor: "#ff6b6b",
     saveLabel: "添加",
     theme: {
@@ -230,7 +240,39 @@ export default {
     return sorted
   },
 
+  // 四语化：Vela 按页目录分包，跨页不共享模块实例，语言偏好每次从 storage 直读；
+  // 只翻 UI 文案，不动 DAY_NAMES 与课程名——它们是写进课程数据的值，随语言变会导致课表归属错乱。
+  applyLang() {
+    var self = this
+    var storage = require("@system.storage")
+    storage.get({
+      key: "cs_locale",
+      success: function(val) {
+        var lang = val
+        if (!lang || lang === "auto") { lang = "zh-CN" }
+        self.setLang(lang)
+      },
+      fail: function() {
+        self.setLang("zh-CN")
+      }
+    })
+  },
+
+  setLang(lang) {
+    var a = I18N.getAC(lang)
+    this.ac = a
+    this.dayText0 = a.days[0]
+    this.dayText1 = a.days[1]
+    this.dayText2 = a.days[2]
+    this.dayText3 = a.days[3]
+    this.dayText4 = a.days[4]
+    this.dayText5 = a.days[5]
+    this.dayText6 = a.days[6]
+    this.saveLabel = a.save
+  },
+
   onInit() {
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -251,6 +293,7 @@ export default {
   },
 
   onShow() {
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -362,7 +405,8 @@ export default {
   // 任何一次有效的表单改动都清掉旧提示，并把主按钮复位成「添加」
   clearTip() {
     if (this.tipText !== "") { this.tipText = "" }
-    if (this.saveLabel !== "添加") { this.saveLabel = "添加" }
+    /* 判据跟着词块走：写死「添加」会让英文/日文环境下按钮停在「确认」不复位 */
+    if (this.saveLabel !== this.ac.save) { this.saveLabel = this.ac.save }
     if (this.conflictConfirmed) { this.conflictConfirmed = false }
   },
 
@@ -539,8 +583,8 @@ export default {
 
   saveCourse() {
     if (this.isSaving) { return }
-    if (!this.courseName) { this.showTip("请选课程"); return }
-    if (!this.courseTime) { this.showTip("请设时间"); return }
+    if (!this.courseName) { this.showTip(this.ac.errCourse); return }
+    if (!this.courseTime) { this.showTip(this.ac.errTime); return }
     if (!this.day) {
       this.dayIndex = new Date().getDay()
       this.day = DAY_NAMES[this.dayIndex]
@@ -559,13 +603,13 @@ export default {
     // 时间冲突检测：同天已有课程时间重叠时，先提示，需再次确认才保存
     database.checkDayConflict(this.day, newCourse, null, function(conflict) {
       if (conflict && !self.conflictConfirmed) {
-        self.showTip("时间重叠", "#ff6b6b")
-        self.saveLabel = "确认"
+        self.showTip(self.ac.errOverlap, "#ff6b6b")
+        self.saveLabel = self.ac.saveConfirm
         self.conflictConfirmed = true
         return
       }
       self.conflictConfirmed = false
-      self.saveLabel = "添加"
+      self.saveLabel = self.ac.save
       self.doInsert(newCourse)
     })
   },
@@ -582,7 +626,7 @@ export default {
         router.back()
       } else {
         self.isSaving = false
-        self.showTip("保存失败", "#ff6b6b")
+        self.showTip(self.ac.errSave, "#ff6b6b")
       }
     })
   }

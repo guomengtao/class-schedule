@@ -496,7 +496,49 @@ function tpl(str, obj) {
   return out
 }
 
+/* 添加课程页（add-course）。days 按 0=周日..6=周六，模板按 dayIndex 取；
+   daysFull 用于保存后的星期描述。日语星期为 月火水木金土日，与中文无字符对应，
+   必须整词取值，不能做单字映射。宽度按 §3.21-9 预缩：en 请选课程→No course、
+   时间重叠→Conflict、保存失败→Not saved、输入位置→Room no.；ja 場所を入力→場所入力、
+   科目を選んで→科目選択、時間を設定→時間設定、時間が重複→時間重複。 */
+const AC = {
+  'zh-CN': { title: '添加', pickCourse: '选课程', weekday: '星期', timeSection: '上课时间',
+    start: '开始', end: '结束', hourUnit: '时', minUnit: '分',
+    location: '上课位置', locPlaceholder: '输入位置', cancel: '取消',
+    save: '添加', saveConfirm: '确认',
+    errCourse: '请选课程', errTime: '请设时间', errOverlap: '时间重叠', errSave: '保存失败',
+    days: ['日', '一', '二', '三', '四', '五', '六'],
+    daysFull: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] },
+  'zh-TW': { title: '新增', pickCourse: '選課程', weekday: '星期', timeSection: '上課時間',
+    start: '開始', end: '結束', hourUnit: '時', minUnit: '分',
+    location: '上課位置', locPlaceholder: '輸入位置', cancel: '取消',
+    save: '新增', saveConfirm: '確認',
+    errCourse: '請選課程', errTime: '請設時間', errOverlap: '時間重疊', errSave: '儲存失敗',
+    days: ['日', '一', '二', '三', '四', '五', '六'],
+    daysFull: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] },
+  en: { title: 'Add', pickCourse: 'Course', weekday: 'Day', timeSection: 'Time',
+    start: 'Start', end: 'End', hourUnit: 'h', minUnit: 'm',
+    location: 'Room', locPlaceholder: 'Room no.', cancel: 'Cancel',
+    save: 'Add', saveConfirm: 'OK',
+    errCourse: 'No course', errTime: 'Set time', errOverlap: 'Conflict', errSave: 'Not saved',
+    days: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+    daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
+  'ja-JP': { title: '追加', pickCourse: '科目', weekday: '曜日', timeSection: '時間',
+    start: '開始', end: '終了', hourUnit: '時', minUnit: '分',
+    location: '場所', locPlaceholder: '場所入力', cancel: '戻る',
+    save: '追加', saveConfirm: '確認',
+    errCourse: '科目選択', errTime: '時間設定', errOverlap: '時間重複', errSave: '保存失敗',
+    days: ['日', '月', '火', '水', '木', '金', '土'],
+    daysFull: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'] }
+}
+
+function getAC(lang) {
+  return AC[lang] || AC['zh-CN']
+}
+
 module.exports = {
+  AC: AC,
+  getAC: getAC,
   DICT: DICT,
   WC: WC,
   getWC: getWC,
