@@ -8,7 +8,11 @@
      ③ 行 padding 6px + 行高 38 = 50px/行，8 行 + 头部 + 留白 = 518px 超 490 屏，末项被切
         → 行 padding 3px（44px/行，恰好等于触控最小热区），整页 468px，一屏放下 8 项。
      可点性靠底色（红线 9）：整张卡是 card 二级底，行内不再叠符号；行内无箭头、无分隔符。
-     逻辑与数据源未动：仍是 data.js 的 tabsData，route/goBack 行为不变。 -->
+     逻辑与数据源未动：仍是 data.js 的 tabsData，route/goBack 行为不变。
+
+     2026-12-04 第 9 项「完整课表」被屏底裁切（实测：头部 80 + 9×44 + 卡片内边距 20 + 底部 12
+     = 508px > 490），按总纲 §3.21 第 9 条「语言可换，字号与版式预算不换」，行高 44（§8.3 热区
+     下限）与字号 28 一律不动，只压内边距：页面顶 44→38、底 12→4，头部下间距 10→6，卡片内边距 10→4，合计 488px。 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <scroll class="page-scroll" scroll-y="{{ true }}">
@@ -30,11 +34,6 @@
         </div>
       </div>
     </scroll>
-    <!-- 滚动提示（手册 v7：9~14 行走 1.5 屏 + 底部滚动提示，不压字号）：
-         9 项 × 44px 行高 = 396px + 头部 80px > 490 屏，末项必然出屏。
-         这里只给一个不抢内容的底部箭头，热区与字号一律不动。 -->
-    <image if="{{ hasMore }}" class="scroll-hint"
-           src="/common/icons/{{ iconTheme }}/icon_chevron_down.png"></image>
   </div>
 </template>
 
@@ -67,8 +66,6 @@ export default {
     sp: SP,
     iconTheme: 'dark',
     items: flatItems,
-    // 一屏 8 行是设计容量（44px × 8 + 头部 ≈ 432px），第 9 行起提示可下滑
-    hasMore: flatItems.length > 8,
     // 首帧默认深色（与 tools.ux 同款），onInit 里由 store.getTheme 覆盖为当前主题
     theme: {
       bg: '#1a1a2e',
@@ -135,13 +132,13 @@ export default {
 .page-body {
   flex-direction: column;
   width: 100%;
-  padding: 44px 12px 12px 12px;
+  padding: 38px 12px 4px 12px;
 }
 
 .header {
   flex-direction: row;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .back-btn-wrapper {
@@ -168,7 +165,7 @@ export default {
   width: 100%;
   flex-direction: column;
   border-radius: 14px;
-  padding: 10px 8px;
+  padding: 4px 8px;
 }
 
 /* 行高 38 + 上下 3px = 44px/行（触控最小热区）；8 行 352px，整页 468px，一屏不滚。 */
@@ -178,16 +175,6 @@ export default {
   width: 100%;
   min-height: 44px;
   padding: 3px 0;
-}
-
-/* 滚动提示：只放箭头，不铺底色、不挡触摸（高度仅 20px 贴底） */
-.scroll-hint {
-  position: absolute;
-  bottom: 2px;
-  left: 86px;
-  width: 20px;
-  height: 20px;
-  opacity: 0.55;
 }
 
 .item-label {
