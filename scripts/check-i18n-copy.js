@@ -19,7 +19,7 @@ const FULL = /[\u3000-\u9fff\uff00-\uffef\u30a0-\u30ff]/
 /* 容器宽（px）：页面裸文 168 / 卡片行 152 / 头部标题 108（192−12×2−30−30） */
 /* btn：sheet 操作网格 48% 宽按钮，实测 77px、字号 24px；折算到 28px 基准 = 77×28/24 ≈ 90，
    这样与其它键共用同一套「P × 28」计算，不必为 24px 单独开一条分支。 */
-const LIMIT = { page: 168, row: 152, header: 108, btn: 90 }
+const LIMIT = { page: 168, row: 152, header: 108, btn: 90, nav: 62 }
 
 /* 词块 → 默认容器 */
 const BLOCK_CONTAINER = {
@@ -34,7 +34,7 @@ const HEADER_KEYS = new Set([
 ])
 
 /* 单元素窄按钮（sheet 操作网格）：容器 77px，不是整行 152px */
-const KEY_CONTAINER = {
+const KEY_CONTAINER = { 'IDX.navAll': 'nav', 'IDX.navToday': 'nav', 'IDX.navTom': 'nav', 
   'SM.rename': 'btn', 'SM.copy': 'btn', 'SM.export': 'btn',
   'SM.overview': 'btn', 'SM.night': 'btn', 'SM.stats': 'btn', 'SM.del': 'btn'
 }
@@ -81,7 +81,12 @@ const ACCEPTED = new Map(Object.entries({
   'SM.cancel':       '弹层取消键，Cancel 为最短通用词，92px 在弹层按钮容器内',
   'SM.export':       '操作网格 90px 容器，Share 77px 在容器内（原「导出」2 字 74px 已是中文极限）',
   'SM.night':        '操作网格 90px 容器，Night 77px 在容器内，无更短同义词',
-  'SM.stats':        '操作网格 90px 容器，Stats 77px 在容器内，无更短同义词'
+  'SM.stats':        '操作网格 90px 容器，Stats 77px 在容器内，无更短同义词',
+  'IDX.navAll':      '44×44 圆键、20px 字号，容器 62px（28px 基准折算）；All 46px 在容器内，英文无更短的「总览」词',
+  'IDX.navToday':    '同上，Tdy 46px 在 62px 容器内；Today 55px 会溢出 44px 圆，故三字母缩写',
+  'IDX.navTom':      '同上，Tmr 46px 在 62px 容器内；Tomorrow 远超圆宽',
+  'IDX.settings':    'style-btn 宽度由内容+内边距自适应（height 44 / 20px 字号），Setup 77px 可容纳；Settings 123px 会挤压同行按钮故缩写',
+  'IDX.settings':    'style-btn 宽度由内容+内边距自适应（height 44 / 20px 字号），Setup 77px 可容纳；Settings 123px 会挤压同行按钮故缩写'
 }))
 
 const SENTENCE_KEYS = new Set(['FB.copyFail', 'HS.modalDesc', 'WC.exitToast',
@@ -108,7 +113,7 @@ function pWidth(str, isJa) {
 }
 
 const strict = process.argv.includes('--strict')
-const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS, BR: I18N.BR, AC: I18N.AC, CM: I18N.CM, SM: I18N.SM }
+const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS, BR: I18N.BR, AC: I18N.AC, CM: I18N.CM, SM: I18N.SM, IDX: I18N.IDX }
 /* 数组类键（如 BR.benefits）不是文案行，跳过；占位符模板按原样计宽（占位符本身会被替换成数字，
    实际渲染只会更短，按模板计宽是保守上界）。 */
 const SKIP_KEYS = new Set(['benefits', 'days', 'daysFull'])

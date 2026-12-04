@@ -650,9 +650,9 @@ var IDX = {
     defaultSheet: '課程表',
     daysFull: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] },
   en: { today: 'Today', navAll: 'All', navToday: 'Tdy', navTom: 'Tmr',
-    loadFail: 'Load failed', retry: 'Retry', noClass: 'No class today',
+    loadFail: 'Load failed', retry: 'Retry', noClass: 'No class',
     quickAdd: 'Quick add', full: 'Day is full', emptyAdd: 'No courses, tap +',
-    addCourse: 'Add course', settings: 'Settings', manage: 'Edit',
+    addCourse: 'Add course', settings: 'Setup', manage: 'Edit',
     makeupPre: 'Off · ', makeupPost: ' day', makeupSuffix: ' off',
     defaultSheet: 'Sheet',
     daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
@@ -660,7 +660,7 @@ var IDX = {
     loadFail: '読込失敗', retry: '再試行', noClass: '本日は休み',
     quickAdd: '簡単追加', full: '予定満杯', emptyAdd: '+ で追加',
     addCourse: '科目追加', settings: '設定', manage: '編集',
-    makeupPre: '振替 · ', makeupPost: ' の課表', makeupSuffix: ' 振替',
+    makeupPre: '振替 · ', makeupPost: ' 課表', makeupSuffix: ' 振替',
     defaultSheet: '課表',
     daysFull: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'] }
 }

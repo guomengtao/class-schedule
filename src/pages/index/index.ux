@@ -19,7 +19,7 @@
          手势收到但无动作时必须给可见确认，否则会被当成功能坏了。 -->
     <div class="date-row" if="{{ !isLoading }}" onclick="goToToday" onswipe="onCardSwipe">
       <text class="date-text" if="{{ !showPullTip }}" style="color: {{ theme.textSecondary }}">{{ topLabel }}</text>
-      <text class="date-text" if="{{ showPullTip }}" style="color: {{ theme.accent }}">已是今天</text>
+      <text class="date-text" if="{{ showPullTip }}" style="color: {{ theme.accent }}">{{ idx.today }}</text>
     </div>
 
     <div class="header" onswipe="onCardSwipe" style="{{ headerPad }}">
@@ -33,13 +33,13 @@
            三枚按钮的显隐开关已随胶囊屏三圆化一并移除，此处固定常显。 -->
       <div class="day-nav-btns" if="{{ !isCapsule }}">
         <div class="day-nav-circle" onclick="goToWeekView" style="background-color: {{ theme.cardLight }}">
-          <text class="day-nav-text" style="color: {{ theme.accent }}">总</text>
+          <text class="day-nav-text" style="color: {{ theme.accent }}">{{ idx.navAll }}</text>
         </div>
         <div class="day-nav-circle" onclick="goToToday" style="background-color: {{ theme.cardLight }}">
-          <text class="day-nav-text" style="color: {{ theme.accent }}">今</text>
+          <text class="day-nav-text" style="color: {{ theme.accent }}">{{ idx.navToday }}</text>
         </div>
         <div class="day-nav-circle" onclick="goToTomorrow" style="background-color: {{ theme.cardLight }}">
-          <text class="day-nav-text" style="color: {{ theme.accent }}">明</text>
+          <text class="day-nav-text" style="color: {{ theme.accent }}">{{ idx.navTom }}</text>
         </div>
       </div>
       <div class="nav-btn-circle" onclick="nextDay" style="background-color: {{ theme.cardLight }}">
@@ -94,7 +94,7 @@
          style="background-color: {{ theme.cardLight }}" onclick="goToWorkdayInfo">
       <!-- 方案 D4：「今天」不再硬编码（翻到未来调休日时随日期变化）；
            文案压到 ≤9 字不折行（原「今天调休，按周三课表」11 字爆宽折 3 行） -->
-      <text class="workday-tip-text" style="color: {{ theme.accent }}">{{ isTodayDate ? '调休 · 按' + overrideDayName + '课表' : currentDateStr + ' 调休' }}</text>
+      <text class="workday-tip-text" style="color: {{ theme.accent }}">{{ isTodayDate ? idx.makeupPre + dayLabel(overrideDayName) + idx.makeupPost : currentDateStr + idx.makeupSuffix }}</text>
     </div>
 
     <div class="pinned-bar" if="{{ showPinnedBar && hasPinned }}" style="background-color: {{ theme.cardLight }}">
@@ -121,15 +121,15 @@
         </div>
       </div>
       <div if="{{ !isLoading && loadError }}" class="empty-card">
-        <text class="empty-text" style="color: {{ theme.textMuted }}">数据加载失败</text>
-        <input class="retry-btn" type="button" value="点击重试" onclick="retryLoad" style="margin-top: 12px; height: 44px; background-color: {{ theme.accent }}; color: {{ onAccentColor }}; border-radius: 22px; font-size: 20px; line-height: 44px; padding: 0 20px;" />
+        <text class="empty-text" style="color: {{ theme.textMuted }}">{{ idx.loadFail }}</text>
+        <input class="retry-btn" type="button" value="{{ idx.retry }}" onclick="retryLoad" style="margin-top: 12px; height: 44px; background-color: {{ theme.accent }}; color: {{ onAccentColor }}; border-radius: 22px; font-size: 20px; line-height: 44px; padding: 0 20px;" />
       </div>
       <div if="{{ !isLoading && !loadError && isHoliday && holidayReminderOn }}" class="holiday-greeting-card" style="background-color: {{ theme.card }}">
         <text class="holiday-greeting-name" style="color: {{ theme.accent }}">{{ holidayName }}</text>
         <text class="holiday-greeting-text" style="color: {{ theme.text }}">{{ holidayGreeting }}</text>
       </div>
       <div if="{{ !isLoading && !loadError && currentClasses.length === 0 && !(isHoliday && holidayReminderOn) }}" class="empty-card">
-        <text class="empty-text" style="color: {{ theme.textMuted }}">今天没有课</text>
+        <text class="empty-text" style="color: {{ theme.textMuted }}">{{ idx.noClass }}</text>
       </div>
       <!-- 2026-11-09 课程序号 v2：28px 实心底徽标 + 20px 数字，
            cardLight 底 / theme.text 字，11 套主题全部 ≥8.36:1。
@@ -170,14 +170,14 @@
            收起态改 textSecondary #888899（对比约 3.4:1，看得清但不抢），展开态才回 accent。
            留白分两档：收起 6px、展开 10px，收起态整条 48→40，字号仍 20px 不缩。 -->
       <div class="quick-add-header" if="{{ quickAdd.expanded }}" onclick="quickAdd.toggle">
-        <text class="quick-add-title" style="color: {{ theme.accent }}">快速添加</text>
+        <text class="quick-add-title" style="color: {{ theme.accent }}">{{ idx.quickAdd }}</text>
         <div class="quick-add-info">
           <text class="quick-add-time" if="{{ !isCapsule }}" style="color: {{ theme.textSecondary }}">{{ quickAdd.time }}</text>
           <image class="quick-add-arrow-img" src="/common/icons/{{ iconTheme }}/icon_chevron_up.png"></image>
         </div>
       </div>
       <div class="quick-add-header quick-add-header-collapsed" if="{{ !quickAdd.expanded }}" onclick="quickAdd.toggle">
-        <text class="quick-add-title" style="color: {{ theme.textSecondary }}">快速添加</text>
+        <text class="quick-add-title" style="color: {{ theme.textSecondary }}">{{ idx.quickAdd }}</text>
         <div class="quick-add-info">
           <image class="quick-add-arrow-img quick-add-arrow-dim" src="/common/icons/{{ iconTheme }}/icon_chevron_down.png"></image>
         </div>
@@ -187,11 +187,11 @@
            与系统「右滑退出」在该区域自动让位是同一套道理，只是系统有仲裁，我们得手动让。 -->
       <div class="quick-add-row-scroll" if="{{ quickAdd.expanded }}"
            ontouchstart="onHScrollStart" ontouchend="onHScrollEnd" ontouchcancel="onHScrollEnd">
-        <text class="quick-add-empty" if="{{ quickAdd.disabled }}" style="color: {{ theme.textMuted }}">今天课程已排满</text>
+        <text class="quick-add-empty" if="{{ quickAdd.disabled }}" style="color: {{ theme.textMuted }}">{{ idx.full }}</text>
         <div if="{{ !quickAdd.disabled && quickAdd.courseNames.length === 0 }}" style="flex-direction: row; align-items: center; padding: 0 8px;">
-          <text class="quick-add-empty" style="color: {{ theme.textMuted }}">暂无课程，点击添加</text>
+          <text class="quick-add-empty" style="color: {{ theme.textMuted }}">{{ idx.emptyAdd }}</text>
           <div class="quick-add-tag quick-add-plus" onclick="openCourseManager" style="background-color: {{ theme.cardLight }}">
-            <text class="quick-add-tag-text quick-add-plus-text" style="color: {{ theme.accent }}">{{ isCapsule ? '管理' : '+' }}</text>
+            <text class="quick-add-tag-text quick-add-plus-text" style="color: {{ theme.accent }}">{{ isCapsule ? idx.manage : '+' }}</text>
           </div>
         </div>
         <scroll class="quick-add-scroll" scroll-x="{{true}}" if="{{ !quickAdd.disabled && quickAdd.courseNames.length > 0 }}">
@@ -200,7 +200,7 @@
               <text class="quick-add-tag-text" style="color: {{ theme.text }}">{{ $item }}</text>
             </div>
             <div class="quick-add-tag quick-add-plus" onclick="openCourseManager" style="background-color: {{ theme.cardLight }}">
-              <text class="quick-add-tag-text quick-add-plus-text" style="color: {{ theme.accent }}">{{ isCapsule ? '管理' : '+' }}</text>
+              <text class="quick-add-tag-text quick-add-plus-text" style="color: {{ theme.accent }}">{{ isCapsule ? idx.manage : '+' }}</text>
             </div>
           </div>
         </scroll>
@@ -229,7 +229,7 @@
       <div class="add-btn-wrapper" if="{{ !isCapsule }}" onclick="openAddCoursePage"
            style="background-color: transparent; border-width: 2px; border-color: {{ theme.accent }}">
         <image class="add-btn-icon" src="/common/icons/{{ iconTheme }}/icon_plus.png"></image>
-        <text class="add-btn-label" style="color: {{ theme.accent }}">添加课程</text>
+        <text class="add-btn-label" style="color: {{ theme.accent }}">{{ idx.addCourse }}</text>
       </div>
       <div class="set-btn-circle" if="{{ isCapsule }}" onclick="goToWeekView" style="background-color: {{ theme.cardLight }}">
         <image class="bottom-mid-icon" src="/common/icons/{{ iconTheme }}/icon_week.png"></image>
@@ -237,7 +237,7 @@
       <div class="set-btn-circle" if="{{ isCapsule }}" onclick="openSettings" style="background-color: {{ theme.cardLight }}">
         <image class="bottom-mid-icon" src="/common/icons/{{ iconTheme }}/icon_gear.png"></image>
       </div>
-      <input class="style-btn" type="button" value="设置" if="{{ !isCapsule }}" onclick="openSettings" style="background-color: {{ theme.cardLight }}; color: {{ theme.text }};" />
+      <input class="style-btn" type="button" value="{{ idx.settings }}" if="{{ !isCapsule }}" onclick="openSettings" style="background-color: {{ theme.cardLight }}; color: {{ theme.text }};" />
     </div>
     <!-- 2026-11-01：课表切换条改为「按内容宽度居中」。
          原来它是 .schedule-page（flex column）的直接子项，默认 stretch 拉满整行，
@@ -257,6 +257,7 @@
 import router from "@system.router"
 const store = require("../../data/store.js")
 const database = require("../../data/database.js")
+const I18N = require("../../common/i18n.js")
 const device = require("@system.device")
 
 // 日志开关：发布态关闭，避免手环上字符串拼接与 IPC 开销
@@ -405,6 +406,15 @@ dlog("[index] SCRIPT loaded, modules:", Object.keys(modules))
 
 export default {
   private: {
+    lang: "zh-CN",
+    /* 四语化：初值取中文，applyLang() 在 onInit/onShow 双入口按 storage 的 cs_locale 覆盖。
+       只翻 UI 文案；fullDayNames 参与数据匹配，其数组值恒为中文，显示走 dayLabel() 映射。 */
+    idx: { today: "已是今天", navAll: "总", navToday: "今", navTom: "明",
+      loadFail: "数据加载失败", retry: "点击重试", noClass: "今天没有课",
+      quickAdd: "快速添加", full: "今天课程已排满", emptyAdd: "暂无课程，点击添加",
+      addCourse: "添加课程", settings: "设置", manage: "管理",
+      makeupPre: "调休 · 按", makeupPost: "课表", makeupSuffix: " 调休",
+      defaultSheet: "课程表", daysFull: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"] },
     isCapsule: false,
     isCircle: false,
     // 圆屏内距由 JS 下发：@media (shape: circle/round) 在本机不生效（shape 值未命中），
@@ -479,9 +489,38 @@ export default {
     }
   },
 
+  // 四语化：Vela 按页目录分包，跨页不共享模块实例，语言偏好每次从 storage 直读
+  applyLang() {
+    var self = this
+    var storage = require("@system.storage")
+    storage.get({
+      key: "cs_locale",
+      success: function(val) {
+        var lang = val
+        if (!lang || lang === "auto") { lang = "zh-CN" }
+        self.setLang(lang)
+      },
+      fail: function() {
+        self.setLang("zh-CN")
+      }
+    })
+  },
+  setLang(lang) {
+    this.lang = lang
+    this.idx = I18N.getIDX(lang)
+  },
+  /* 星期名只翻显示不动数据：overrideDayName 是 fullDayNames 中的中文原值，
+     反查索引后取当前语种的译名，课表归属不受影响 */
+  dayLabel(name) {
+    var i = fullDayNames.indexOf(name)
+    if (i < 0) { return name }
+    var arr = this.idx && this.idx.daysFull
+    return arr ? arr[i] : name
+  },
   onInit() {
     var self = this
     indexInstance = self
+    self.applyLang()
     self.isCapsule = isCapsuleScreen
     self.isCircle = isCircleScreen
     self.applyPads()
@@ -540,6 +579,7 @@ export default {
   onShow() {
     var self = this
     if (!self.initialized) return
+    self.applyLang()
 
     self.isCapsule = isCapsuleScreen
     self.isCircle = isCircleScreen
@@ -656,7 +696,7 @@ export default {
       if (names && idx < names.length) {
         self.currentScheduleName = names[idx]
       } else {
-        self.currentScheduleName = '课程表' + (idx + 1)
+        self.currentScheduleName = self.idx.defaultSheet + (idx + 1)
       }
       dlog("[loadScheduleData] currentScheduleName=", self.currentScheduleName)
       try { self.$forceUpdate() } catch (e) {}
