@@ -632,11 +632,50 @@ function getSM(lang) {
   return SM[lang] || SM['zh-CN']
 }
 
+/* 首页 index：navX 三键位于 44×44 圆内（字号 20px），
+   en Today 55px / ja 今日 53px 均超 44px，故取 All·Tdy·Tmr 与 全·今·明 */
+var IDX = {
+  'zh-CN': { today: '已是今天', navAll: '总', navToday: '今', navTom: '明',
+    loadFail: '数据加载失败', retry: '点击重试', noClass: '今天没有课',
+    quickAdd: '快速添加', full: '今天课程已排满', emptyAdd: '暂无课程，点击添加',
+    addCourse: '添加课程', settings: '设置', manage: '管理',
+    makeupPre: '调休 · 按', makeupPost: '课表', makeupSuffix: ' 调休',
+    defaultSheet: '课程表',
+    daysFull: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] },
+  'zh-TW': { today: '已是今天', navAll: '總', navToday: '今', navTom: '明',
+    loadFail: '資料載入失敗', retry: '點擊重試', noClass: '今天沒有課',
+    quickAdd: '快速新增', full: '今天課程已排滿', emptyAdd: '暫無課程，點擊新增',
+    addCourse: '新增課程', settings: '設定', manage: '管理',
+    makeupPre: '調休 · 按', makeupPost: '課表', makeupSuffix: ' 調休',
+    defaultSheet: '課程表',
+    daysFull: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] },
+  en: { today: 'Today', navAll: 'All', navToday: 'Tdy', navTom: 'Tmr',
+    loadFail: 'Load failed', retry: 'Retry', noClass: 'No class today',
+    quickAdd: 'Quick add', full: 'Day is full', emptyAdd: 'No courses, tap +',
+    addCourse: 'Add course', settings: 'Settings', manage: 'Edit',
+    makeupPre: 'Off · ', makeupPost: ' day', makeupSuffix: ' off',
+    defaultSheet: 'Sheet',
+    daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
+  'ja-JP': { today: '今日です', navAll: '全', navToday: '今', navTom: '明',
+    loadFail: '読込失敗', retry: '再試行', noClass: '本日は休み',
+    quickAdd: '簡単追加', full: '予定満杯', emptyAdd: '+ で追加',
+    addCourse: '科目追加', settings: '設定', manage: '編集',
+    makeupPre: '振替 · ', makeupPost: ' の課表', makeupSuffix: ' 振替',
+    defaultSheet: '課表',
+    daysFull: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'] }
+}
+
+function getIDX(lang) {
+  return IDX[lang] || IDX['zh-CN']
+}
+
 module.exports = {
   CM: CM,
   getCM: getCM,
   SM: SM,
   getSM: getSM,
+  IDX: IDX,
+  getIDX: getIDX,
   AC: AC,
   getAC: getAC,
   DICT: DICT,
