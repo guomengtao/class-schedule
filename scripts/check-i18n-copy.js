@@ -62,10 +62,19 @@ const ACCEPTED = new Map(Object.entries({
   'BR.restore':      '行内按钮文案，108px 对 74px 在按钮容器内',
   'BR.del':          '行内按钮文案，92px 对 74px',
   'BR.backupName':   '备份名整行独占，后接时间戳本身就会折行',
-  'BR.cancel':       '弹层按钮文案，弹层宽度 > 152px 行容器'
+  'BR.cancel':       '弹层按钮文案，弹层宽度 > 152px 行容器',
+  'AC.start':        '时间卡表头，77px 对 74px 差异 <3px；24px 字号下实宽 66px',
+  'AC.cancel':       '底部按钮文案，92px 对 74px 在 152px 按钮容器内',
+  'CM.title':        '页头标题，单元素行，恰在 108px 头部容器内',
+  'CM.clear':        '按钮文案，24px 字号下全消去 72px < 76px 按钮宽',
+  'CM.del':          '38px 方形删除键，en/ja 已改用 × 符号，仅中文 1 字'
 }))
 
-const SENTENCE_KEYS = new Set(['FB.copyFail', 'HS.modalDesc', 'WC.exitToast'])
+const SENTENCE_KEYS = new Set(['FB.copyFail', 'HS.modalDesc', 'WC.exitToast',
+  /* add-course 提示语：tip-bar 内联条整行独占 */
+  'AC.errCourse', 'AC.errTime', 'AC.errOverlap', 'AC.errSave',
+  /* course-manager 提示语：同上，tip-bar 文案区 flex 占满剩余宽度（52px 固定高，宽度软） */
+  'CM.dup', 'CM.renamed', 'CM.added', 'CM.delConfirm', 'CM.deleted', 'CM.restored', 'CM.clearConfirm', 'CM.cleared'])
 /* 长句/提示类：toast 文案、空态描述、副标题、字号样例、问答说明。
    它们在实现上是整行独占或允许折行（§3.21-9.5「宽度硬、高度软」），
    只校验是否超出容器的 1.6 倍，不参与行级回归判据。 */
@@ -85,10 +94,10 @@ function pWidth(str, isJa) {
 }
 
 const strict = process.argv.includes('--strict')
-const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS, BR: I18N.BR }
+const blocks = { WC: I18N.WC, FS: I18N.FS, PP: I18N.PP, FB: I18N.FB, TL: I18N.TL, SP: I18N.SP, HS: I18N.HS, BR: I18N.BR, AC: I18N.AC, CM: I18N.CM }
 /* 数组类键（如 BR.benefits）不是文案行，跳过；占位符模板按原样计宽（占位符本身会被替换成数字，
    实际渲染只会更短，按模板计宽是保守上界）。 */
-const SKIP_KEYS = new Set(['benefits'])
+const SKIP_KEYS = new Set(['benefits', 'days', 'daysFull'])
 const LANGS = ['zh-TW', 'en', 'ja-JP']
 
 let hard = 0, accepted = 0, soft = 0, checked = 0

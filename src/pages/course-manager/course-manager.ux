@@ -5,15 +5,15 @@
       <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
         <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">课程</text>
+      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ cm.title }}</text>
       <div class="header-placeholder"></div>
     </div>
 
     <!-- 操作行：左清空（有课时才显示）/ 右添加（常驻）。两键各 76/84 宽，中间留 8px 呼吸 -->
     <div class="action-bar">
-      <input class="clear-btn" type="button" value="清空" onclick="clearAllCourses"
+      <input class="clear-btn" type="button" value="{{ cm.clear }}" onclick="clearAllCourses"
              style="display: {{ courseList.length > 0 ? 'flex' : 'none' }}; background-color: {{ clearAllConfirm ? theme.deleteText : theme.card }}; color: {{ clearAllConfirm ? theme.bg : theme.textSecondary }}" />
-      <input class="add-btn" type="button" value="+ 添加" onclick="startAdd"
+      <input class="add-btn" type="button" value="{{ cm.add }}" onclick="startAdd"
              style="background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
     </div>
 
@@ -26,17 +26,17 @@
           <text class="course-name" style="color: {{ theme.text }}">{{ $item.name }}</text>
         </div>
         <!-- 确认态：底色切 deleteText（亮红），字色切 bg 保证对比；文案恒定「删」，靠颜色表达主次 -->
-        <input class="del-btn" type="button" value="删" onclick="deleteCourse($idx)"
+        <input class="del-btn" type="button" value="{{ cm.del }}" onclick="deleteCourse($idx)"
                style="background-color: {{ deleteConfirmIndex === $idx ? theme.deleteText : theme.deleteBg }}; color: {{ deleteConfirmIndex === $idx ? theme.bg : theme.deleteText }}" />
       </div>
-      <text class="empty-hint" style="display: {{ courseList.length === 0 ? 'flex' : 'none' }}; color: {{ theme.textMuted }}">暂无课程，点上方添加</text>
+      <text class="empty-hint" style="display: {{ courseList.length === 0 ? 'flex' : 'none' }}; color: {{ theme.textMuted }}">{{ cm.empty }}</text>
     </scroll>
 
     <!-- ev-six 第 13 条：禁用 prompt.showToast（系统浮层固定弹上部，会压住内容）。
          全部提示走这条底部内联条：高度固定 52px，只换文案与按钮显隐，不换高度。 -->
     <div class="tip-bar" style="display: {{ tipVisible ? 'flex' : 'none' }}; background-color: {{ theme.card }}; border-color: {{ theme.borderLight }}">
       <text class="tip-msg" style="color: {{ theme.text }}">{{ tipText }}</text>
-      <input class="tip-btn" type="button" value="撤销" onclick="undoDelete"
+      <input class="tip-btn" type="button" value="{{ cm.undo }}" onclick="undoDelete"
              style="display: {{ canUndo ? 'flex' : 'none' }}; background-color: {{ theme.accent }}; color: {{ theme.bg }}" />
     </div>
   </div>
@@ -46,6 +46,7 @@
 import router from "@system.router"
 const store = require("../../data/store.js")
 const builtin = require("../../data/builtin-schedule.js")
+const I18N = require("../../common/i18n.js")
 
 var COURSE_KEY = "course_preset_list"
 
@@ -84,6 +85,9 @@ export default {
     deleteConfirmIndex: -1,
     tipVisible: false,
     tipText: "",
+    /* 四语化：中文初值，applyLang() 在 onInit/onShow 覆盖。给字面量避免 data 阶段引入模块依赖 */
+    cm: { title: "课程", clear: "清空", add: "+ 添加", del: "删", undo: "撤销",
+      empty: "暂无课程，点上方添加" },
     canUndo: false,
     tipTimer: null,
     deleteTimer: null,
@@ -104,7 +108,29 @@ export default {
     return sorted
   },
 
+  // 四语化：Vela 按页目录分包，跨页不共享模块实例，语言偏好每次从 storage 直读
+  applyLang() {
+    var self = this
+    var storage = require("@system.storage")
+    storage.get({
+      key: "cs_locale",
+      success: function(val) {
+        var lang = val
+        if (!lang || lang === "auto") { lang = "zh-CN" }
+        self.setLang(lang)
+      },
+      fail: function() {
+        self.setLang("zh-CN")
+      }
+    })
+  },
+
+  setLang(lang) {
+    this.cm = I18N.getCM(lang)
+  },
+
   onInit() {
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -114,6 +140,7 @@ export default {
   },
 
   onShow() {
+    this.applyLang()
     var self = this
     store.getTheme(function(t, themeName) {
       self.theme = t
@@ -246,13 +273,13 @@ export default {
     }
     for (var i = 0; i < this.courseList.length; i++) {
       if (i !== idx && this.courseList[i].name === newName) {
-        this.showTip("名称已存在", false)
+        this.showTip(this.cm.dup, false)
         return
       }
     }
     this.courseList[idx].name = newName
     this.saveCourses()
-    this.showTip("已改名", false)
+    this.showTip(this.cm.renamed, false)
   },
 
   doAddCourse(newName) {
@@ -263,7 +290,7 @@ export default {
     }
     for (var i = 0; i < this.courseList.length; i++) {
       if (this.courseList[i].name === newName) {
-        this.showTip("名称已存在", false)
+        this.showTip(this.cm.dup, false)
         this.isAdding = false
         return
       }
@@ -277,7 +304,7 @@ export default {
     this.courseList = this.sortByTime(this.courseList)
     this.saveCourses()
     this.isAdding = false
-    this.showTip("已添加", false)
+    this.showTip(this.cm.added, false)
   },
 
   deleteCourse(idx) {
@@ -286,7 +313,7 @@ export default {
       this.deleteConfirmIndex = idx
       var self = this
       if (this.deleteTimer) clearTimeout(this.deleteTimer)
-      this.showTip("再点一次删除", false)
+      this.showTip(this.cm.delConfirm, false)
       this.deleteTimer = setTimeout(function() {
         self.deleteConfirmIndex = -1
         self.deleteTimer = null
@@ -303,7 +330,7 @@ export default {
     this.courseList.splice(idx, 1)
     this.deleteConfirmIndex = -1
     this.saveCourses()
-    this.showTip("已删除", true)
+    this.showTip(this.cm.deleted, true)
   },
 
   undoDelete() {
@@ -316,7 +343,7 @@ export default {
     this.courseList = this.sortByTime(this.courseList)
     this.saveCourses()
     this.undoBackup = null
-    this.showTip("已恢复", false)
+    this.showTip(this.cm.restored, false)
   },
 
   clearAllCourses() {
@@ -324,7 +351,7 @@ export default {
     if (!this.clearAllConfirm) {
       this.clearAllConfirm = true
       if (this.clearTimer) clearTimeout(this.clearTimer)
-      this.showTip("再点清空全部", false)
+      this.showTip(this.cm.clearConfirm, false)
       this.clearTimer = setTimeout(function() {
         self.clearAllConfirm = false
         self.clearTimer = null
@@ -339,7 +366,7 @@ export default {
     this.courseList = []
     this.saveCourses()
     this.clearAllConfirm = false
-    this.showTip("已清空", false)
+    this.showTip(this.cm.cleared, false)
   },
 
   updateIconSrc(themeName) {

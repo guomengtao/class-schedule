@@ -554,16 +554,16 @@ const CM = {
     dup: '名稱已存在', renamed: '已改名', added: '已新增',
     delConfirm: '再點一次刪除', deleted: '已刪除', restored: '已復原',
     clearConfirm: '再點清空全部', cleared: '已清空' },
-  en: { title: 'Courses', clear: 'Clear', add: '+ Add', del: 'Del', undo: 'Undo',
+  en: { title: 'Courses', clear: 'Clear', add: '+ Add', del: '×', undo: 'Undo',
     empty: 'No courses, tap +',
     dup: 'Name exists', renamed: 'Renamed', added: 'Added',
     delConfirm: 'Tap again', deleted: 'Deleted', restored: 'Restored',
     clearConfirm: 'Tap again all', cleared: 'Cleared' },
-  'ja-JP': { title: '科目', clear: '全消去', add: '+ 追加', del: '削除', undo: '戻す',
+  'ja-JP': { title: '科目', clear: '全消去', add: '+ 追加', del: '×', undo: '戻す',
     empty: '科目なし、+で追加',
     dup: '同名あり', renamed: '変更済み', added: '追加済み',
     delConfirm: 'もう一度で削除', deleted: '削除済み', restored: '復元済み',
-    clearConfirm: 'もう一度で全消去', cleared: '消去済み' }
+    clearConfirm: 'もう一度で消去', cleared: '消去済み' }
 }
 
 function getCM(lang) {
