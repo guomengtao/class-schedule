@@ -570,9 +570,73 @@ function getCM(lang) {
   return CM[lang] || CM['zh-CN']
 }
 
+/* 课表管理页（schedule-manager）。窄按钮按 24px 字号预缩：sheet 内 48% 宽按钮约 77px，
+   「重命名」ja 必须收成「改名」、「总览」en 收成 All、「删除」ja 收成「消去」，
+   否则 2 个全角字 96px 或 8 个字母 106px 都会溢出。 */
+const SM = {
+  'zh-CN': { title: '课表', save: '保存', cancel: '取消',
+    empty: '暂无课程表，点击下方按钮创建', addSheet: '+ 新增课程表', pin: '固定到首页',
+    switchTo: '切换到该课表', current: '当前课程表', holiday: '假期提醒',
+    rename: '重命名', copy: '复制', export: '导出', overview: '总览', night: '晚课', stats: '统计', del: '删除',
+    unlockTitle: '解锁高级版', unlockSub: '新增课表', unlockReq: '需要高级版',
+    b1: '多课表管理', b2: '备份与恢复', b3: '首页自定义', b4: '多套主题', unlockBtn: '立即解锁',
+    namePlaceholder: '输入新名称',
+    switched: '已切换到 {name}', renameTitle: '重命名课表', renamed: '已重命名',
+    copySuffix: ' (副本)', copySuffixN: ' (副本{n})',
+    errSrcEmpty: '源课表为空', errSrcNoCourse: '源课表无课程',
+    copyFail: '复制部分失败', copied: '课程表已复制',
+    deleted: '已删除 {name}', added: '已添加 {name}',
+    defaultName: '课程表', pinName: '课程表管理' },
+  'zh-TW': { title: '課表', save: '儲存', cancel: '取消',
+    empty: '暫無課程表，點下方按鈕建立', addSheet: '+ 新增課程表', pin: '固定到首頁',
+    switchTo: '切換到此課表', current: '目前課程表', holiday: '假期提醒',
+    rename: '重新命名', copy: '複製', export: '匯出', overview: '總覽', night: '晚課', stats: '統計', del: '刪除',
+    unlockTitle: '解鎖高級版', unlockSub: '新增課表', unlockReq: '需要高級版',
+    b1: '多課表管理', b2: '備份與還原', b3: '首頁自訂', b4: '多套主題', unlockBtn: '立即解鎖',
+    namePlaceholder: '輸入新名稱',
+    switched: '已切換到 {name}', renameTitle: '重新命名課表', renamed: '已重新命名',
+    copySuffix: ' (副本)', copySuffixN: ' (副本{n})',
+    errSrcEmpty: '來源課表為空', errSrcNoCourse: '來源課表無課程',
+    copyFail: '複製部分失敗', copied: '課程表已複製',
+    deleted: '已刪除 {name}', added: '已新增 {name}',
+    defaultName: '課程表', pinName: '課程表管理' },
+  en: { title: 'Sheets', save: 'Save', cancel: 'Cancel',
+    empty: 'No sheets yet, tap + below', addSheet: '+ New sheet', pin: 'Pin to home',
+    switchTo: 'Switch to this', current: 'Current', holiday: 'Holidays',
+    rename: 'Rename', copy: 'Copy', export: 'Export', overview: 'All', night: 'Night', stats: 'Stats', del: 'Del',
+    unlockTitle: 'Premium', unlockSub: 'New sheet', unlockReq: 'Pro required',
+    b1: 'Multi-sheet', b2: 'Backup', b3: 'Home custom', b4: 'Themes', unlockBtn: 'Unlock now',
+    namePlaceholder: 'New name',
+    switched: 'Switched to {name}', renameTitle: 'Rename sheet', renamed: 'Renamed',
+    copySuffix: ' (copy)', copySuffixN: ' (copy {n})',
+    errSrcEmpty: 'Source is empty', errSrcNoCourse: 'No courses in source',
+    copyFail: 'Copy partly failed', copied: 'Sheet copied',
+    deleted: 'Deleted {name}', added: 'Added {name}',
+    defaultName: 'Sheet', pinName: 'Sheets' },
+  'ja-JP': { title: '課表', save: '保存', cancel: '戻る',
+    empty: '課表なし、+で作成', addSheet: '+ 課表追加', pin: 'ホームに固定',
+    switchTo: 'この課表へ', current: '表示中', holiday: '休暇通知',
+    rename: '改名', copy: '複製', export: '出力', overview: '全体', night: '夜間', stats: '統計', del: '消去',
+    unlockTitle: 'プレミアム', unlockSub: '課表追加', unlockReq: '有料版が必要',
+    b1: '複数課表', b2: 'バックアップ', b3: 'ホーム編集', b4: 'テーマ', unlockBtn: '今すぐ解除',
+    namePlaceholder: '新しい名前',
+    switched: '{name} に切替', renameTitle: '課表名変更', renamed: '変更しました',
+    copySuffix: ' (コピー)', copySuffixN: ' (コピー{n})',
+    errSrcEmpty: '元課表が空', errSrcNoCourse: '科目なし',
+    copyFail: '一部コピー失敗', copied: '課表をコピー',
+    deleted: '{name} を削除', added: '{name} を追加',
+    defaultName: '課表', pinName: '課表管理' }
+}
+
+function getSM(lang) {
+  return SM[lang] || SM['zh-CN']
+}
+
 module.exports = {
   CM: CM,
   getCM: getCM,
+  SM: SM,
+  getSM: getSM,
   AC: AC,
   getAC: getAC,
   DICT: DICT,
