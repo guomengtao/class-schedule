@@ -1,0 +1,615 @@
+<!--
+  Ev作业本 · 编辑页（2026-12-09）
+
+  结构：header / scroll(标题·科目·日期) / footer(完成切换 + 保存 + 删除)
+  内容区用 scroll 而 footer 固定：手环逻辑高度约 490px，日期区三行 chips
+  加起来会顶出屏幕，滚动区域小于内容时保存键就被推走 —— 保存键必须常驻。
+
+  两处与其他页面不同的取舍：
+  1. 「标记完成」即时落盘，不随保存键提交。理由：用户点完完成态往往直接返回，
+     若挂在保存键上就会静默丢失；这是一种「勾了就生效」的物理直觉。
+  2. 日期用快捷 chips（今天/明天/本周五/下周一/+7 天/+30 天）+ ±1 天微调，
+     不用年月日三列选择器。作业 DDL 集中在两周内，chips 命中率远高于逐列点击，
+     且省掉 countdown-edit 那套约 300 行的农历/闰月换算。
+-->
+<template>
+  <div class="page" style="background-color: {{ theme.bg }}">
+    <div class="header">
+      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+      </div>
+      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ editId ? '编辑作业' : '添加作业' }}</text>
+      <div class="header-placeholder"></div>
+    </div>
+
+    <scroll class="form-scroll" scroll-y="{{true}}">
+      <!-- 标题 -->
+      <div class="field">
+        <text class="field-label" style="color: {{ theme.textSecondary }}">内容</text>
+        <div class="input-row" onclick="openTitleInput" style="background-color: {{ theme.card }}">
+          <text class="input-text" if="{{ title }}" style="color: {{ theme.text }}">{{ title }}</text>
+          <text class="input-text placeholder" if="{{ !title }}" style="color: {{ theme.textMuted }}">如：数学卷子第三单元</text>
+        </div>
+      </div>
+
+      <!-- 科目（可选） -->
+      <div class="field">
+        <text class="field-label" style="color: {{ theme.textSecondary }}">科目（可留空）</text>
+        <div class="input-row" onclick="openSubjectInput" style="background-color: {{ theme.card }}">
+          <text class="input-text" if="{{ subject }}" style="color: {{ theme.text }}">{{ subject }}</text>
+          <text class="input-text placeholder" if="{{ !subject }}" style="color: {{ theme.textMuted }}">如：语文</text>
+        </div>
+      </div>
+
+      <!-- 截止日期 -->
+      <div class="field">
+        <text class="field-label" style="color: {{ theme.textSecondary }}">截止</text>
+        <div class="due-row" style="background-color: {{ theme.card }}">
+          <text class="due-value" style="color: {{ theme.text }}">{{ dueDisplay }}</text>
+          <text class="due-remain" style="color: {{ remainColor }}">{{ remainText }}</text>
+        </div>
+
+        <div class="chip-row">
+          <div class="chip" onclick="setToday" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">今天</text>
+          </div>
+          <div class="chip" onclick="setTomorrow" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">明天</text>
+          </div>
+          <div class="chip" onclick="setFriday" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">周五</text>
+          </div>
+        </div>
+        <div class="chip-row">
+          <div class="chip" onclick="setNextMonday" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">下周一</text>
+          </div>
+          <div class="chip" onclick="shiftDue(7)" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">+7天</text>
+          </div>
+          <div class="chip" onclick="shiftDue(30)" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">+30天</text>
+          </div>
+        </div>
+        <div class="chip-row">
+          <div class="chip chip-half" onclick="shiftDue(-1)" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">-1天</text>
+          </div>
+          <div class="chip chip-half" onclick="shiftDue(1)" style="background-color: {{ theme.border }}">
+            <text class="chip-text" style="color: {{ theme.text }}">+1天</text>
+          </div>
+        </div>
+      </div>
+
+      <!-- 完成态：仅编辑已有条目时出现，即时落盘 -->
+      <div class="field" if="{{ editId }}">
+        <div class="done-btn" onclick="toggleDone"
+             style="background-color: {{ done ? theme.cardLight : theme.card }}">
+          <text class="done-text" style="color: {{ done ? theme.accent : theme.textSecondary }}">{{ done ? '✓ 已完成（点此撤回）' : '标记为已完成' }}</text>
+        </div>
+      </div>
+
+      <text class="err-text" if="{{ errMsg }}" style="color: {{ theme.deleteText }}">{{ errMsg }}</text>
+      <div class="form-bottom-pad"></div>
+    </scroll>
+
+    <div class="footer">
+      <div class="save-btn" onclick="doSave" style="background-color: {{ canSave ? theme.accent : theme.btnSecondary }}">
+        <text class="btn-label" style="color: {{ canSave ? theme.bg : theme.btnSecondaryText }}">保存</text>
+      </div>
+      <div class="del-btn" if="{{ editId }}" onclick="doDelete"
+           style="background-color: {{ delConfirm ? theme.deleteText : theme.deleteBg }}">
+        <text class="btn-label" style="color: {{ delConfirm ? theme.text : theme.deleteText }}">{{ delConfirm ? '确认删除' : '删除' }}</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from "@system.router"
+var storage = require("@system.storage")
+const homework = require("../../data/homework.js")
+const store = require("../../data/store.js")
+
+// 输入页结果回填键：与 countdown-edit 的 NAME_RESULT_KEY 分开，
+// 避免同一屏两个输入框互相串值
+var TITLE_RESULT_KEY = "hw_title_result"
+var SUBJECT_RESULT_KEY = "hw_subject_result"
+
+export default {
+  private: {
+    iconTheme: "dark",
+    isLight: false,
+    theme: {
+      bg: '#1a1a2e',
+      card: '#16213e',
+      cardLight: '#0f3460',
+      accent: '#7ec8e3',
+      text: '#ffffff',
+      textSecondary: '#888899',
+      textMuted: '#555566',
+      border: '#0f3460',
+      borderLight: '#2a2a5a',
+      btnSecondary: '#333355',
+      btnSecondaryText: '#a0a0b0',
+      deleteBg: '#2a1a3e',
+      deleteText: '#e08080',
+      warnText: '#ffb86b'
+    },
+    editId: "",
+    title: "",
+    subject: "",
+    due: "",
+    done: false,
+    dueDisplay: "",
+    remainText: "",
+    remainColor: "#888899",
+    canSave: false,
+    errMsg: "",
+    delConfirm: false,
+    delTimer: null,
+    maxLen: 20
+  },
+
+  onInit() {
+    var self = this
+    store.getTheme(function(t, themeName) {
+      self.theme = t
+      self.isLight = (themeName === 'light' || themeName === 'warm')
+      self.iconTheme = self.isLight ? 'light' : 'dark'
+      self.bootstrap()
+    })
+  },
+
+  // 从输入页返回后回填；两个键都要 drain，任一为空即跳过
+  onShow() {
+    this.drainInputs()
+  },
+
+  bootstrap() {
+    var self = this
+    storage.get({
+      key: "hw_edit_id",
+      success: function(id) {
+        var editId = (id === null || id === undefined) ? "" : String(id)
+        if (editId) self.loadItem(editId)
+        else self.startNew()
+      },
+      fail: function() {
+        self.startNew()
+      }
+    })
+  },
+
+  startNew() {
+    this.editId = ""
+    this.title = ""
+    this.subject = ""
+    this.due = homework.dayOffsetStr(0)
+    this.done = false
+    this.refreshDue()
+    this.refreshCanSave()
+  },
+
+  loadItem(id) {
+    var self = this
+    homework.load(function(res) {
+      var idx = homework.findIndexById(res.items, id)
+      if (idx < 0) {
+        // 条目已被删除（并发/重复进入）：退回新建态，不报错页
+        self.startNew()
+        return
+      }
+      var it = res.items[idx]
+      self.editId = it.id
+      self.title = it.title
+      self.subject = it.subject || ""
+      self.due = it.due || homework.dayOffsetStr(0)
+      self.done = !!it.done
+      self.refreshDue()
+      self.refreshCanSave()
+    })
+  },
+
+  // ---- 输入接力 ----
+
+  openTitleInput() {
+    this.pushInputPage("作业内容", "输入作业内容（≤" + this.maxLen + "字）", this.title, TITLE_RESULT_KEY)
+  },
+
+  openSubjectInput() {
+    this.pushInputPage("科目", "如：语文（可留空）", this.subject, SUBJECT_RESULT_KEY)
+  },
+
+  pushInputPage(label, placeholder, value, returnKey) {
+    storage.set({ key: "chinese_input_title", value: label, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: placeholder, success: function() {} })
+    storage.set({ key: "chinese_input_value", value: value || "", success: function() {} })
+    storage.set({ key: "chinese_input_maxlen", value: this.maxLen, success: function() {} })
+    storage.set({
+      key: "chinese_input_return_key",
+      value: returnKey,
+      success: function() {
+        router.push({ uri: "/pages/chinese-input" })
+      },
+      fail: function() {
+        router.push({ uri: "/pages/chinese-input" })
+      }
+    })
+  },
+
+  drainInputs() {
+    var self = this
+    storage.get({
+      key: TITLE_RESULT_KEY,
+      success: function(data) {
+        if (data !== null && data !== undefined && String(data).length >= 0) {
+          self.title = String(data)
+          self.errMsg = ""
+          self.refreshCanSave()
+          storage.delete({ key: TITLE_RESULT_KEY, success: function() {}, fail: function() {} })
+        }
+      },
+      fail: function() {}
+    })
+    storage.get({
+      key: SUBJECT_RESULT_KEY,
+      success: function(data) {
+        if (data !== null && data !== undefined) {
+          self.subject = String(data)
+          storage.delete({ key: SUBJECT_RESULT_KEY, success: function() {}, fail: function() {} })
+        }
+      },
+      fail: function() {}
+    })
+  },
+
+  // ---- 日期 ----
+
+  refreshDue() {
+    var fake = { due: this.due }
+    this.dueDisplay = homework.dueDisplayOf(fake)
+    this.remainText = homework.remainTextOf(fake)
+    var st = homework.statusOf(fake)
+    if (st === "overdue") this.remainColor = this.theme.deleteText
+    else if (st === "today") this.remainColor = this.theme.accent
+    else if (st === "soon") this.remainColor = this.theme.warnText
+    else this.remainColor = this.theme.textSecondary
+  },
+
+  setToday() {
+    this.due = homework.dayOffsetStr(0)
+    this.refreshDue()
+  },
+
+  setTomorrow() {
+    this.due = homework.dayOffsetStr(1)
+    this.refreshDue()
+  },
+
+  // 「周五」取今天或之后最近的周五：周三记作业时用户想的是两天后那个周五
+  setFriday() {
+    this.due = homework.nearWeekdayStr(5)
+    this.refreshDue()
+  },
+
+  // 「下周一」严格取下一周的周一：今天就是周一时不该返回今天
+  setNextMonday() {
+    this.due = homework.nextWeekdayStr(1)
+    this.refreshDue()
+  },
+
+  shiftDue(n) {
+    var base = homework.parseDateStr(this.due)
+    var t = base
+      ? new Date(base.y, base.m - 1, base.d).getTime()
+      : new Date().getTime()
+    var d = new Date(t + n * 86400000)
+    this.due = homework.dateToStr(d.getFullYear(), d.getMonth() + 1, d.getDate())
+    this.refreshDue()
+  },
+
+  // ---- 状态 ----
+
+  refreshCanSave() {
+    this.canSave = String(this.title || "").replace(/\s/g, "").length > 0
+  },
+
+  // 完成态即时落盘：勾了就生效，不等保存键
+  toggleDone() {
+    var self = this
+    if (!this.editId) return
+    homework.load(function(res) {
+      var items = res.items || []
+      var idx = homework.findIndexById(items, self.editId)
+      if (idx < 0) return
+      items[idx].done = !items[idx].done
+      items[idx].doneAt = items[idx].done ? Date.now() : 0
+      homework.save(items, function() {
+        self.done = items[idx].done
+      })
+    })
+  },
+
+  // ---- 保存 ----
+
+  doSave() {
+    var self = this
+    var name = String(this.title || "").replace(/^\s+|\s+$/g, "")
+    if (!name) {
+      this.errMsg = "请先输入作业内容"
+      return
+    }
+    if (!homework.parseDateStr(this.due)) {
+      this.errMsg = "日期无效"
+      return
+    }
+    homework.load(function(res) {
+      var items = res.items || []
+      var subject = String(self.subject || "").replace(/^\s+|\s+$/g, "")
+      if (self.editId) {
+        var idx = homework.findIndexById(items, self.editId)
+        if (idx >= 0) {
+          items[idx].title = name
+          items[idx].subject = subject
+          items[idx].due = self.due
+          // done 由 toggleDone 即时维护，这里不覆盖，避免保存时回退完成态
+        } else {
+          items.push(self.buildNew(name, subject))
+        }
+      } else {
+        items.push(self.buildNew(name, subject))
+      }
+      homework.save(items, function() {
+        storage.delete({ key: "hw_edit_id", success: function() {}, fail: function() {} })
+        router.back()
+      })
+    })
+  },
+
+  buildNew(name, subject) {
+    return {
+      id: homework.newId(),
+      title: name,
+      subject: subject,
+      due: this.due,
+      done: false,
+      doneAt: 0,
+      createdAt: Date.now()
+    }
+  },
+
+  // ---- 删除（页内二次确认 5 秒） ----
+
+  doDelete() {
+    var self = this
+    if (!this.editId) return
+    if (this.delConfirm) {
+      this.clearDelTimer()
+      homework.load(function(res) {
+        var items = (res.items || []).filter(function(it) {
+          return String(it.id) !== String(self.editId)
+        })
+        homework.save(items, function() {
+          storage.delete({ key: "hw_edit_id", success: function() {}, fail: function() {} })
+          router.back()
+        })
+      })
+      return
+    }
+    this.delConfirm = true
+    this.clearDelTimer()
+    this.delTimer = setTimeout(function() {
+      self.delConfirm = false
+    }, 5000)
+  },
+
+  clearDelTimer() {
+    if (this.delTimer) {
+      clearTimeout(this.delTimer)
+      this.delTimer = null
+    }
+  },
+
+  goBack() {
+    storage.delete({ key: "hw_edit_id", success: function() {}, fail: function() {} })
+    router.back()
+  },
+
+  onDestroy() {
+    this.clearDelTimer()
+    this.theme = null
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+}
+
+.header {
+  width: 100%;
+  height: 56px;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.back-btn-wrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-btn-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.header-title {
+  flex: 1;
+  width: 100%;
+  font-size: 17px;
+  font-weight: bold;
+  text-align: center;
+  lines: 1;
+}
+
+.header-placeholder {
+  width: 40px;
+  height: 40px;
+}
+
+.form-scroll {
+  width: 100%;
+  flex: 1;
+  padding: 0 12px;
+}
+
+.field {
+  width: 100%;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.field-label {
+  width: 100%;
+  height: 18px;
+  font-size: 11px;
+  lines: 1;
+  margin-bottom: 4px;
+}
+
+.input-row {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.input-text {
+  width: 100%;
+  font-size: 14px;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+
+.placeholder {
+  font-size: 13px;
+}
+
+.due-row {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+
+.due-value {
+  font-size: 16px;
+  font-weight: bold;
+  lines: 1;
+}
+
+.due-remain {
+  font-size: 12px;
+  lines: 1;
+}
+
+.chip-row {
+  width: 100%;
+  height: 34px;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.chip {
+  flex: 1;
+  height: 34px;
+  border-radius: 17px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 6px;
+}
+
+.chip:last-child {
+  margin-right: 0;
+}
+
+.chip-half {
+  flex: 1;
+}
+
+.chip-text {
+  font-size: 12px;
+  lines: 1;
+}
+
+.done-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+.done-text {
+  font-size: 13px;
+  lines: 1;
+}
+
+.err-text {
+  width: 100%;
+  height: 18px;
+  font-size: 12px;
+  lines: 1;
+}
+
+.form-bottom-pad {
+  width: 100%;
+  height: 8px;
+}
+
+.footer {
+  width: 100%;
+  height: 92px;
+  flex-direction: column;
+  padding: 0 12px 8px 12px;
+}
+
+.save-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 22px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.del-btn {
+  width: 100%;
+  height: 34px;
+  border-radius: 17px;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-label {
+  width: 100%;
+  font-size: 15px;
+  text-align: center;
+  lines: 1;
+}
+</style>
