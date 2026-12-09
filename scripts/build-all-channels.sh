@@ -22,6 +22,11 @@ CHANNELS=(
   "t-b9-r"
   "t-w-d"
   "t-w-r"
+  # 2026-12-09 补（现合计 18 渠道）：REDMI Watch 6 为 432x514 rect 方屏，
+  # 此前只有圆屏位 t-w-r 可装，屏型不符。注意 channel 只进激活参数与统计，
+  # 不改变布局（designWidth=device-width，布局走运行时 screenWidth 自适应）。
+  "t-w6-d"
+  "t-w6-r"
   "q"
   "g"
 )
