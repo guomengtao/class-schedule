@@ -256,9 +256,13 @@ export default {
   text-overflow: ellipsis;
 }
 
+/* scroll 的默认排列方向是 row（Vela 通病），必须显式声明 column：
+   漏了会把空态文案与「添加」按钮横排，按钮被挤出视口右侧，
+   真机表现为屏幕右侧一个孤立的圆角色块（2026-12-09 模拟器实证） */
 .list-scroll {
   width: 100%;
   flex: 1;
+  flex-direction: column;
   padding: 0 12px;
 }
 
@@ -336,9 +340,11 @@ export default {
   lines: 1;
 }
 
+/* 空态占满剩余高度，把「添加」按钮压到屏幕底部 —— 拇指够得到的位置，
+   而不是紧跟两行文案浮在中上部 */
 .empty-box {
   width: 100%;
-  height: 120px;
+  height: 300px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
