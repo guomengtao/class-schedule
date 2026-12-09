@@ -544,10 +544,6 @@ export default {
   margin-right: 6px;
 }
 
-.chip:last-child {
-  margin-right: 0;
-}
-
 .chip-half {
   flex: 1;
 }

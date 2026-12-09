@@ -15,6 +15,10 @@
          2026-10-23 修：「震动自定义」「二维码生成」「工作日信息」原来都是 5 字，真机截图里被裁成 4 字。
          同时按手册红线 6 去掉行尾 › 箭头（箭头不承载信息，还吃掉半个字宽），可点性靠卡片底色。 -->
     <div class="section" style="background-color: {{ theme.card }}">
+      <!-- 作业本放首位：它直接承接课程表数据，与主功能最近，且是拉高日活的入口 -->
+      <div class="item-row" onclick="openHomeworkList">
+        <text class="item-label" style="color: {{ theme.text }}">{{ t.homework }}</text>
+      </div>
       <div class="item-row" onclick="openCountdownManage">
         <text class="item-label" style="color: {{ theme.text }}">{{ t.countdown }}</text>
       </div>
@@ -109,6 +113,10 @@ export default {
 
   openVibrationLab() {
     router.push({ uri: "/pages/vibration-lab" })
+  },
+
+  openHomeworkList() {
+    router.push({ uri: "/pages/homework-list" })
   },
 
   openCountdownManage() {

@@ -97,6 +97,12 @@
       "pages/countdown-panel": {
         "component": "countdown-panel"
       },
+      "pages/homework-list": {
+        "component": "homework-list"
+      },
+      "pages/homework-edit": {
+        "component": "homework-edit"
+      },
       "pages/schedule-manager": {
         "component": "schedule-manager"
       },
