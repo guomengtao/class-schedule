@@ -544,6 +544,12 @@ export default {
   width: 100%;
   height: 100%;
   flex-direction: column;
+  /* 2026-12-10 修复：胶囊屏顶部圆弧（192 屏弧半径约 40）在 y=0 处的可视宽
+   * 只有 192−40×2 = 112px，而「添加作业」4 字标题胶囊约 144px 居中占据
+   * x=24~168，首尾会伸进弧外 8px 被裁掉。抬 10px 后 y=10 处可视宽回到约 168px，
+   * 胶囊完整落在可视区内。box-sizing 必须一起加，否则 padding 会把 100% 撑破。 */
+  box-sizing: border-box;
+  padding-top: 10px;
 }
 
 .form-scroll {

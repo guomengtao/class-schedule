@@ -77,6 +77,9 @@ export default {
   width: 100%;
   height: 100%;
   flex-direction: column;
+  /* 2026-12-10：胶囊屏顶部圆弧安全距，见 homework-edit 同注 */
+  box-sizing: border-box;
+  padding-top: 10px;
 }
 
 /* ── 胶囊屏（默认） ── */

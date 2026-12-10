@@ -4,7 +4,7 @@
     <div class="page-body">
     <div class="hdr">
       <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="hdr-pill-ic" onclick="goBack" style="background-color: {{ theme.card }}"></image>
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
         <text class="hdr-pill-t" style="color: {{ theme.text }}">表盘</text>
       </div>
     </div>
