@@ -1,105 +1,121 @@
 <!--
-  Ev作业本 · 编辑页（2026-12-09）
+  Ev作业本 · 编辑页（2026-12-09 初版 / 2026-12-10 单页重构）
 
-  结构：header / scroll(标题·科目·日期) / footer(完成切换 + 保存 + 删除)
-  内容区用 scroll 而 footer 固定：手环逻辑高度约 490px，日期区三行 chips
-  加起来会顶出屏幕，滚动区域小于内容时保存键就被推走 —— 保存键必须常驻。
+  结构：胶囊头(.hdr) / scroll(内容·科目·截止·操作) / footer(保存常驻)
 
-  两处与其他页面不同的取舍：
-  1. 「标记完成」即时落盘，不随保存键提交。理由：用户点完完成态往往直接返回，
-     若挂在保存键上就会静默丢失；这是一种「勾了就生效」的物理直觉。
-  2. 日期用快捷 chips（今天/明天/本周五/下周一/+7 天/+30 天）+ ±1 天微调，
-     不用年月日三列选择器。作业 DDL 集中在两周内，chips 命中率远高于逐列点击，
-     且省掉 countdown-edit 那套约 300 行的农历/闰月换算。
+  2026-12-10 重构要点（对应 ev-six 规范）：
+  1. 头部改为 header.css 的 .hdr 胶囊（‹ + 标题一体，整块可点返回），不再自造
+     back-btn + title + placeholder 三件套。
+  2. 科目不再走中文输入页，改为横向滚动加载课程表科目（course_preset_list，
+     与「添加课程」同源），点击即选中；末尾留「自定义」入口兜底生僻科目。
+  3. 截止 chips 由三行 8 个压成单行横向滚动 8 个，省下 68px 纵向空间，
+     这才让全页字号从 11~17px 收到四档（24/28）后仍不溢出。
+  4. 单页承载「内容 / 科目 / 截止 / 完成态 / 删除」，不拆第二页：
+     490px 高度实测 472px，编辑态也在单屏内。
+
+  高度账（192×490，侧 padding 12）：hdr 44 + 内容 104 + 科目 86 + 截止 134
+  + 操作 52（仅编辑态）+ footer 52 = 472（新建态 420）。
+
+  模拟器首轮实证（2026-12-10 08:47，xiaomi_band 192×490）修正两点：
+  · 科目段只剩「自定义」chip —— course_preset_list 键不存在时 storage.get 不回调，
+    改为 loadSubjects 先无条件赋默认 12 门再异步覆盖。
+  · 截止行右侧剩余天数整块不可见 —— .field-label 的 width:100% 在 row 里吃满整行，
+    把 .field-remain 推出视口；新增 .field-label-inline（flex:1）替代，Vela 无后代选择器。
 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ editId ? '编辑作业' : '添加作业' }}</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ editId ? '编辑作业' : '添加作业' }}</text>
-      <div class="header-placeholder"></div>
     </div>
 
-    <scroll class="form-scroll" scroll-y="{{true}}">
-      <!-- 标题 -->
+    <scroll class="form-scroll" scroll-y="{{ true }}">
+      <!-- 内容：12 字上限、两行显示（24px 单行 6 字） -->
       <div class="field">
         <text class="field-label" style="color: {{ theme.textSecondary }}">内容</text>
-        <div class="input-row" onclick="openTitleInput" style="background-color: {{ theme.card }}">
+        <div class="input-card" onclick="openTitleInput" style="background-color: {{ theme.card }}">
           <text class="input-text" if="{{ title }}" style="color: {{ theme.text }}">{{ title }}</text>
-          <text class="input-text placeholder" if="{{ !title }}" style="color: {{ theme.textMuted }}">如：数学卷子第三单元</text>
+          <text class="input-text placeholder" if="{{ !title }}" style="color: {{ theme.textMuted }}">{{ titlePlaceholder }}</text>
         </div>
       </div>
 
-      <!-- 科目（可选） -->
+      <!-- 科目：横向滚动，来源=课程表科目；末尾「自定义」兜底 -->
       <div class="field">
-        <text class="field-label" style="color: {{ theme.textSecondary }}">科目（可留空）</text>
-        <div class="input-row" onclick="openSubjectInput" style="background-color: {{ theme.card }}">
-          <text class="input-text" if="{{ subject }}" style="color: {{ theme.text }}">{{ subject }}</text>
-          <text class="input-text placeholder" if="{{ !subject }}" style="color: {{ theme.textMuted }}">如：语文</text>
-        </div>
+        <text class="field-label" style="color: {{ theme.textSecondary }}">科目</text>
+        <scroll class="chip-scroll" scroll-x="true">
+          <div class="chip chip-subject" for="{{ (idx, s) in subjects }}" onclick="pickSubject(idx)"
+               style="background-color: {{ subject === s ? theme.accent : theme.card }}">
+            <text class="chip-text" style="color: {{ subject === s ? theme.bg : theme.text }}">{{ s }}</text>
+          </div>
+          <div class="chip chip-subject chip-custom" onclick="openSubjectInput"
+               style="background-color: {{ theme.cardLight }}">
+            <text class="chip-text" style="color: {{ theme.accent }}">自定义</text>
+          </div>
+        </scroll>
       </div>
 
-      <!-- 截止日期 -->
+      <!-- 截止：值一行（28px）+ 快捷 chips 单行横滑（8 项） -->
       <div class="field">
-        <text class="field-label" style="color: {{ theme.textSecondary }}">截止</text>
+        <div class="field-head">
+          <text class="field-label-inline" style="color: {{ theme.textSecondary }}">截止</text>
+          <text class="field-remain" style="color: {{ remainColor }}">{{ remainText }}</text>
+        </div>
         <div class="due-row" style="background-color: {{ theme.card }}">
           <text class="due-value" style="color: {{ theme.text }}">{{ dueDisplay }}</text>
-          <text class="due-remain" style="color: {{ remainColor }}">{{ remainText }}</text>
         </div>
-
-        <div class="chip-row">
-          <div class="chip" onclick="setToday" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">今天</text>
+        <scroll class="chip-scroll" scroll-x="true">
+          <div class="chip chip-date" onclick="setToday"
+               style="background-color: {{ chipToday ? theme.accent : theme.card }}">
+            <text class="chip-text" style="color: {{ chipToday ? theme.bg : theme.text }}">今天</text>
           </div>
-          <div class="chip" onclick="setTomorrow" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">明天</text>
+          <div class="chip chip-date" onclick="setTomorrow"
+               style="background-color: {{ chipTomorrow ? theme.accent : theme.card }}">
+            <text class="chip-text" style="color: {{ chipTomorrow ? theme.bg : theme.text }}">明天</text>
           </div>
-          <div class="chip" onclick="setFriday" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">周五</text>
+          <div class="chip chip-date" onclick="setFriday"
+               style="background-color: {{ chipFriday ? theme.accent : theme.card }}">
+            <text class="chip-text" style="color: {{ chipFriday ? theme.bg : theme.text }}">周五</text>
           </div>
-        </div>
-        <div class="chip-row">
-          <div class="chip" onclick="setNextMonday" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">下周一</text>
+          <div class="chip chip-date" onclick="setNextMonday"
+               style="background-color: {{ chipNextMon ? theme.accent : theme.card }}">
+            <text class="chip-text" style="color: {{ chipNextMon ? theme.bg : theme.text }}">下周一</text>
           </div>
-          <div class="chip" onclick="shiftDue(7)" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">+7天</text>
+          <div class="chip chip-date" onclick="shiftDue(7)" style="background-color: {{ theme.card }}">
+            <text class="chip-text" style="color: {{ theme.text }}">一周后</text>
           </div>
-          <div class="chip" onclick="shiftDue(30)" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">+30天</text>
+          <div class="chip chip-date" onclick="shiftDue(30)" style="background-color: {{ theme.card }}">
+            <text class="chip-text" style="color: {{ theme.text }}">一月后</text>
           </div>
-        </div>
-        <div class="chip-row">
-          <div class="chip chip-half" onclick="shiftDue(-1)" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">-1天</text>
+          <div class="chip chip-date" onclick="shiftDue(-1)" style="background-color: {{ theme.card }}">
+            <text class="chip-text" style="color: {{ theme.text }}">前一天</text>
           </div>
-          <div class="chip chip-half" onclick="shiftDue(1)" style="background-color: {{ theme.border }}">
-            <text class="chip-text" style="color: {{ theme.text }}">+1天</text>
+          <div class="chip chip-date" onclick="shiftDue(1)" style="background-color: {{ theme.card }}">
+            <text class="chip-text" style="color: {{ theme.text }}">后一天</text>
           </div>
-        </div>
+        </scroll>
       </div>
 
-      <!-- 完成态：仅编辑已有条目时出现，即时落盘 -->
-      <div class="field" if="{{ editId }}">
-        <div class="done-btn" onclick="toggleDone"
+      <!-- 操作行：仅编辑态出现。完成态即时落盘（勾了就生效），删除页内二次确认 -->
+      <div class="op-row" if="{{ editId }}">
+        <div class="op-btn op-done" onclick="toggleDone"
              style="background-color: {{ done ? theme.cardLight : theme.card }}">
-          <text class="done-text" style="color: {{ done ? theme.accent : theme.textSecondary }}">{{ done ? '✓ 已完成（点此撤回）' : '标记为已完成' }}</text>
+          <text class="op-text" style="color: {{ done ? theme.accent : theme.text }}">{{ done ? '撤回' : '完成' }}</text>
+        </div>
+        <div class="op-btn op-del" onclick="doDelete"
+             style="background-color: {{ delConfirm ? theme.deleteText : theme.deleteBg }}">
+          <text class="op-text" style="color: {{ delConfirm ? theme.bg : theme.deleteText }}">{{ delConfirm ? '确认' : '删除' }}</text>
         </div>
       </div>
 
-      <text class="err-text" if="{{ errMsg }}" style="color: {{ theme.deleteText }}">{{ errMsg }}</text>
-      <div class="form-bottom-pad"></div>
+      <!-- 校验提示：固定一行，不占位（无错时 display none） -->
+      <text class="err-text" style="display: {{ errMsg ? 'flex' : 'none' }}; color: {{ theme.deleteText }}">{{ errMsg }}</text>
     </scroll>
 
     <div class="footer">
       <div class="save-btn" onclick="doSave" style="background-color: {{ canSave ? theme.accent : theme.btnSecondary }}">
         <text class="btn-label" style="color: {{ canSave ? theme.bg : theme.btnSecondaryText }}">保存</text>
-      </div>
-      <div class="del-btn" if="{{ editId }}" onclick="doDelete"
-           style="background-color: {{ delConfirm ? theme.deleteText : theme.deleteBg }}">
-        <text class="btn-label" style="color: {{ delConfirm ? theme.text : theme.deleteText }}">{{ delConfirm ? '确认删除' : '删除' }}</text>
       </div>
     </div>
   </div>
@@ -111,10 +127,12 @@ var storage = require("@system.storage")
 const homework = require("../../data/homework.js")
 const store = require("../../data/store.js")
 
-// 输入页结果回填键：与 countdown-edit 的 NAME_RESULT_KEY 分开，
-// 避免同一屏两个输入框互相串值
-var TITLE_RESULT_KEY = "hw_title_result"
+// 自定义科目回填键：与标题输入分开，避免同屏两个输入框串值
 var SUBJECT_RESULT_KEY = "hw_subject_result"
+// 课程表科目来源（与 add-course 同源）
+var COURSE_LIST_KEY = "course_preset_list"
+var DEFAULT_SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "生物",
+                        "历史", "地理", "政治", "音乐", "美术", "体育"]
 
 export default {
   private: {
@@ -129,7 +147,6 @@ export default {
       textSecondary: '#888899',
       textMuted: '#555566',
       border: '#0f3460',
-      borderLight: '#2a2a5a',
       btnSecondary: '#333355',
       btnSecondaryText: '#a0a0b0',
       deleteBg: '#2a1a3e',
@@ -139,16 +156,22 @@ export default {
     editId: "",
     title: "",
     subject: "",
+    subjects: [],
     due: "",
     done: false,
     dueDisplay: "",
     remainText: "",
     remainColor: "#888899",
+    chipToday: false,
+    chipTomorrow: false,
+    chipFriday: false,
+    chipNextMon: false,
     canSave: false,
     errMsg: "",
     delConfirm: false,
     delTimer: null,
-    maxLen: 20
+    maxLen: 12,
+    titlePlaceholder: "数学卷子第三单元"
   },
 
   onInit() {
@@ -157,22 +180,61 @@ export default {
       self.theme = t
       self.isLight = (themeName === 'light' || themeName === 'warm')
       self.iconTheme = self.isLight ? 'light' : 'dark'
+      self.loadSubjects()
       self.bootstrap()
     })
   },
 
-  // 从输入页返回后回填；两个键都要 drain，任一为空即跳过
+  // 从自定义科目输入页返回后回填
   onShow() {
     this.drainInputs()
   },
 
+  // 科目横向列表：读课程表课程名去重；无数据时用默认 12 门兜底。
+  // 2026-12-10 模拟器实证：先无条件赋默认再异步覆盖 —— 只靠 storage.get 回调时，
+  // 键不存在（新实例/清过数据）不回调，科目段会只剩「自定义」chip（首版就是这个现象）。
+  loadSubjects() {
+    var self = this
+    this.subjects = DEFAULT_SUBJECTS.slice()
+    storage.get({
+      key: COURSE_LIST_KEY,
+      success: function(data) {
+        var names = []
+        if (data !== undefined && data !== null && data !== "") {
+          try {
+            var list = JSON.parse(data)
+            if (Array.isArray(list)) {
+              for (var i = 0; i < list.length; i++) {
+                var nm = list[i] && list[i].name ? String(list[i].name) : ""
+                if (nm && names.indexOf(nm) < 0) names.push(nm)
+              }
+            }
+          } catch (e) {}
+        }
+        if (names.length > 0) self.subjects = names
+        self.ensureSubjectVisible()
+      },
+      fail: function() {
+        self.ensureSubjectVisible()
+      }
+    })
+  },
+
+  // 已有条目的科目可能不在当前课程表里（课表被改过）：追加进列表，否则选中态不可见
+  ensureSubjectVisible() {
+    var s = String(this.subject || "")
+    if (s && this.subjects.indexOf(s) < 0) {
+      var arr = this.subjects.slice()
+      arr.push(s)
+      this.subjects = arr
+    }
+  },
+
   bootstrap() {
     var self = this
-    // 2026-12-10 兜底：先按「新建态」初始化一次，再读 hw_edit_id。
-    // 根因：原实现只在 storage.get 的 success/fail 回调里调 startNew/loadItem，
-    // 而 Vela 在键不存在时可能既不成功也不失败（countdown.js 记录过同类坑），
-    // 真机表现为「截止」行整片空白、dueDisplay/remainText 均未渲染。
-    // 先无条件 startNew 后，即使回调不来，页面也是可用的新建态（默认今天）。
+    // 先按「新建态」初始化一次，再读 hw_edit_id。
+    // 根因：原实现只在 storage.get 回调里初始化，而 Vela 在键不存在时可能既不成功
+    // 也不失败（countdown.js 记录过同类坑），真机表现为截止行整片空白。
     self.startNew()
     storage.get({
       key: "hw_edit_id",
@@ -212,29 +274,29 @@ export default {
       self.subject = it.subject || ""
       self.due = it.due || homework.dayOffsetStr(0)
       self.done = !!it.done
+      self.ensureSubjectVisible()
       self.refreshDue()
       self.refreshCanSave()
     })
   },
 
-  // ---- 输入接力 ----
+  // ---- 科目 ----
 
-  openTitleInput() {
-    this.pushInputPage("作业内容", "输入作业内容（≤" + this.maxLen + "字）", this.title, TITLE_RESULT_KEY)
+  pickSubject(idx) {
+    var s = this.subjects[idx]
+    if (!s) return
+    // 再点同一科目 = 取消选择（科目可留空）
+    this.subject = (this.subject === s) ? "" : s
   },
 
   openSubjectInput() {
-    this.pushInputPage("科目", "如：语文（可留空）", this.subject, SUBJECT_RESULT_KEY)
-  },
-
-  pushInputPage(label, placeholder, value, returnKey) {
-    storage.set({ key: "chinese_input_title", value: label, success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: placeholder, success: function() {} })
-    storage.set({ key: "chinese_input_value", value: value || "", success: function() {} })
-    storage.set({ key: "chinese_input_maxlen", value: this.maxLen, success: function() {} })
+    storage.set({ key: "chinese_input_title", value: "科目", success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: "如：自习", success: function() {} })
+    storage.set({ key: "chinese_input_value", value: this.subject || "", success: function() {} })
+    storage.set({ key: "chinese_input_maxlen", value: 6, success: function() {} })
     storage.set({
       key: "chinese_input_return_key",
-      value: returnKey,
+      value: SUBJECT_RESULT_KEY,
       success: function() {
         router.push({ uri: "/pages/chinese-input" })
       },
@@ -244,16 +306,34 @@ export default {
     })
   },
 
+  openTitleInput() {
+    storage.set({ key: "chinese_input_title", value: "作业内容", success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: "如：数学卷子第三单元", success: function() {} })
+    storage.set({ key: "chinese_input_value", value: this.title || "", success: function() {} })
+    storage.set({ key: "chinese_input_maxlen", value: this.maxLen, success: function() {} })
+    storage.set({
+      key: "chinese_input_return_key",
+      value: "hw_title_result",
+      success: function() {
+        router.push({ uri: "/pages/chinese-input" })
+      },
+      fail: function() {
+        router.push({ uri: "/pages/chinese-input" })
+      }
+    })
+  },
+
+  // 输入页返回后回填；两个键都 drain，任一存在即覆盖
   drainInputs() {
     var self = this
     storage.get({
-      key: TITLE_RESULT_KEY,
+      key: "hw_title_result",
       success: function(data) {
-        if (data !== null && data !== undefined && String(data).length >= 0) {
+        if (data !== null && data !== undefined) {
           self.title = String(data)
           self.errMsg = ""
           self.refreshCanSave()
-          storage.delete({ key: TITLE_RESULT_KEY, success: function() {}, fail: function() {} })
+          storage.delete({ key: "hw_title_result", success: function() {}, fail: function() {} })
         }
       },
       fail: function() {}
@@ -262,7 +342,8 @@ export default {
       key: SUBJECT_RESULT_KEY,
       success: function(data) {
         if (data !== null && data !== undefined) {
-          self.subject = String(data)
+          self.subject = String(data).replace(/^\s+|\s+$/g, "")
+          self.ensureSubjectVisible()
           storage.delete({ key: SUBJECT_RESULT_KEY, success: function() {}, fail: function() {} })
         }
       },
@@ -275,12 +356,33 @@ export default {
   refreshDue() {
     var fake = { due: this.due }
     this.dueDisplay = homework.dueDisplayOf(fake)
-    this.remainText = homework.remainTextOf(fake)
+    this.remainText = this.shortRemain()
     var st = homework.statusOf(fake)
     if (st === "overdue") this.remainColor = this.theme.deleteText
     else if (st === "today") this.remainColor = this.theme.accent
     else if (st === "soon") this.remainColor = this.theme.warnText
     else this.remainColor = this.theme.textSecondary
+
+    // chips 选中态：只对「目标型」4 项高亮；位移型（一周后/前一天等）是动作不是状态
+    var today = homework.dayOffsetStr(0)
+    this.chipToday = (this.due === today)
+    this.chipTomorrow = (this.due === homework.dayOffsetStr(1))
+    this.chipFriday = (this.due === homework.nearWeekdayStr(5))
+    this.chipNextMon = (this.due === homework.nextWeekdayStr(1))
+  },
+
+  // 剩余天数短文案（24px 单行 ≤3 字）：今天 / 3天 / 超2天
+  // 不复用 homework.remainTextOf：它的「还有3天」在当前行宽下会挤掉日期
+  shortRemain() {
+    var b = homework.parseDateStr(this.due)
+    if (!b) return ""
+    var t0 = new Date()
+    var base = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime()
+    var target = new Date(b.y, b.m - 1, b.d).getTime()
+    var diff = Math.round((target - base) / 86400000)
+    if (diff === 0) return "今天"
+    if (diff > 0) return diff + "天"
+    return "超" + Math.abs(diff) + "天"
   },
 
   setToday() {
@@ -343,7 +445,7 @@ export default {
     var self = this
     var name = String(this.title || "").replace(/^\s+|\s+$/g, "")
     if (!name) {
-      this.errMsg = "请先输入作业内容"
+      this.errMsg = "请输入内容"
       return
     }
     if (!homework.parseDateStr(this.due)) {
@@ -385,7 +487,7 @@ export default {
     }
   },
 
-  // ---- 删除（页内二次确认 5 秒） ----
+  // ---- 删除（页内二次确认 5 秒，只换颜色与文案不换高度） ----
 
   doDelete() {
     var self = this
@@ -430,55 +532,20 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
+
+/* 高度账（192×490，侧 padding 12）：见文件头注释 */
 .page {
   width: 100%;
   height: 100%;
   flex-direction: column;
 }
 
-.header {
-  width: 100%;
-  height: 56px;
-  flex-direction: row;
-  align-items: center;
-  padding: 0 12px;
-}
-
-.back-btn-wrapper {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
-  justify-content: center;
-  align-items: center;
-}
-
-.back-btn-icon {
-  width: 20px;
-  height: 20px;
-}
-
-.header-title {
-  flex: 1;
-  width: 100%;
-  font-size: 17px;
-  font-weight: bold;
-  text-align: center;
-  lines: 1;
-}
-
-.header-placeholder {
-  width: 40px;
-  height: 40px;
-}
-
 .form-scroll {
   width: 100%;
   flex: 1;
-  /* 2026-12-10 补齐列向：Vela 的 div 默认 flex-direction:row，
-     scroll 缺此声明时其直接子节点（4 个 .field）会横排，
-     后三段（科目 / 日期chips / 完成态）被推出视口右侧，
-     真机表现为「只有内容输入一段，下方大片空白」。
-     与 homework-list 的 .list-scroll 是同一缺陷，勿再漏写。 */
+  /* Vela 的 div 默认 flex-direction:row，scroll 缺此声明时直接子节点会横排，
+     后几段被推出视口右侧（2026-12-10 已踩过两次：列表页 .list-scroll、本页）。 */
   flex-direction: column;
   padding: 0 12px;
 }
@@ -486,115 +553,174 @@ export default {
 .field {
   width: 100%;
   flex-direction: column;
-  margin-bottom: 10px;
+  flex-shrink: 0;
+  margin-bottom: 6px;
 }
 
-.field-label {
+.field-head {
   width: 100%;
-  height: 18px;
-  font-size: 11px;
-  lines: 1;
-  margin-bottom: 4px;
-}
-
-.input-row {
-  width: 100%;
-  height: 44px;
-  border-radius: 10px;
+  height: 28px;
   flex-direction: row;
   align-items: center;
-  padding: 0 10px;
+  justify-content: space-between;
+  flex-shrink: 0;
 }
 
+/* 四档字号：24 最小档，标签/正文/按钮统一 24，标题与日期值 28 */
+.field-label {
+  width: 100%;
+  height: 28px;
+  font-size: 24px;
+  line-height: 28px;
+  lines: 1;
+  flex-shrink: 0;
+}
+
+.field-remain {
+  height: 28px;
+  font-size: 24px;
+  line-height: 28px;
+  lines: 1;
+  flex-shrink: 0;
+}
+
+/* field-head 内的标签不能 width:100%（row 里会吃满整行，把右侧剩余天数推出视口）；
+ * Vela 不支持后代选择器，故单独一个类，不与 .field-label 共用 */
+.field-label-inline {
+  height: 28px;
+  font-size: 24px;
+  line-height: 28px;
+  lines: 1;
+  flex: 1;
+  flex-shrink: 1;
+}
+
+.input-card {
+  width: 100%;
+  height: 60px;
+  border-radius: 12px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 10px;
+  flex-shrink: 0;
+}
+
+/* 内容 12 字上限 = 24px 两行各 6 字，无需省略号（ev-six 禁「…」） */
 .input-text {
   width: 100%;
-  font-size: 14px;
-  lines: 1;
-  text-overflow: ellipsis;
+  font-size: 24px;
+  line-height: 30px;
+  lines: 2;
 }
 
 .placeholder {
-  font-size: 13px;
+  font-size: 24px;
 }
 
 .due-row {
   width: 100%;
   height: 44px;
-  border-radius: 10px;
+  border-radius: 12px;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
   padding: 0 10px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  flex-shrink: 0;
 }
 
+/* 「12-10 周四」28px ≈ 120px ≤ 卡片内宽 148px */
 .due-value {
-  font-size: 16px;
-  font-weight: bold;
+  font-size: 28px;
+  line-height: 36px;
   lines: 1;
 }
 
-.due-remain {
-  font-size: 12px;
-  lines: 1;
-}
-
-.chip-row {
+/* 横向 chips 容器：子项固定宽 + flex-shrink:0，否则会被压缩成等分伸不开 */
+.chip-scroll {
   width: 100%;
-  height: 34px;
+  height: 44px;
   flex-direction: row;
-  align-items: center;
+  flex-shrink: 0;
   margin-bottom: 6px;
 }
 
 .chip {
-  flex: 1;
-  height: 34px;
-  border-radius: 17px;
+  height: 44px;
+  border-radius: 22px;
   justify-content: center;
   align-items: center;
   margin-right: 6px;
+  flex-shrink: 0;
 }
 
-.chip-half {
-  flex: 1;
+/* 88 宽：3 字 24px ≈ 69px + 左右内距 8px×2 = 85 ≤ 88 */
+.chip-subject {
+  width: 88px;
+}
+
+.chip-date {
+  width: 88px;
+}
+
+.chip-custom {
+  width: 88px;
 }
 
 .chip-text {
-  font-size: 12px;
+  font-size: 24px;
+  line-height: 30px;
   lines: 1;
+  text-align: center;
 }
 
-.done-btn {
+.op-row {
   width: 100%;
   height: 44px;
-  border-radius: 10px;
-  justify-content: center;
+  flex-direction: row;
   align-items: center;
+  margin-bottom: 6px;
+  flex-shrink: 0;
 }
 
-.done-text {
-  font-size: 13px;
+.op-btn {
+  height: 44px;
+  border-radius: 22px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.op-done {
+  flex: 1;
+}
+
+.op-del {
+  width: 88px;
+  margin-left: 6px;
+}
+
+.op-text {
+  font-size: 24px;
+  line-height: 30px;
   lines: 1;
+  text-align: center;
 }
 
 .err-text {
   width: 100%;
-  height: 18px;
-  font-size: 12px;
+  height: 28px;
+  font-size: 24px;
+  line-height: 28px;
   lines: 1;
-}
-
-.form-bottom-pad {
-  width: 100%;
-  height: 8px;
+  flex-shrink: 0;
 }
 
 .footer {
   width: 100%;
-  height: 92px;
+  height: 52px;
   flex-direction: column;
   padding: 0 12px 8px 12px;
+  flex-shrink: 0;
 }
 
 .save-btn {
@@ -603,21 +729,56 @@ export default {
   border-radius: 22px;
   justify-content: center;
   align-items: center;
-  margin-bottom: 6px;
-}
-
-.del-btn {
-  width: 100%;
-  height: 34px;
-  border-radius: 17px;
-  justify-content: center;
-  align-items: center;
 }
 
 .btn-label {
   width: 100%;
-  font-size: 15px;
+  font-size: 28px;
+  line-height: 36px;
   text-align: center;
   lines: 1;
+}
+
+/* ===== 大屏放大（rect / circle）：保持容器高度，仅抬字号一档 =====
+ * 336 宽单行可容 9 字以上，抬高字号不会换行，故不必同步改容器高度。 */
+@media screen and (shape: rect) {
+  .field-label {
+    font-size: 30px;
+    line-height: 32px;
+    height: 32px;
+  }
+
+  .field-remain {
+    font-size: 30px;
+    line-height: 32px;
+    height: 32px;
+  }
+
+  .input-text {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .placeholder {
+    font-size: 30px;
+  }
+
+  .chip-text {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .op-text {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .err-text {
+    font-size: 30px;
+  }
+
+  .btn-label {
+    font-size: 30px;
+  }
 }
 </style>
