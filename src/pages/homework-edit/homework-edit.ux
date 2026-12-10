@@ -468,6 +468,12 @@ export default {
 .form-scroll {
   width: 100%;
   flex: 1;
+  /* 2026-12-10 补齐列向：Vela 的 div 默认 flex-direction:row，
+     scroll 缺此声明时其直接子节点（4 个 .field）会横排，
+     后三段（科目 / 日期chips / 完成态）被推出视口右侧，
+     真机表现为「只有内容输入一段，下方大片空白」。
+     与 homework-list 的 .list-scroll 是同一缺陷，勿再漏写。 */
+  flex-direction: column;
   padding: 0 12px;
 }
 
