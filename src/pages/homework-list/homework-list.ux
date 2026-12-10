@@ -85,15 +85,25 @@ export default {
 
   onInit() {
     var self = this
+    // 首次安装先补示例数据：这一步绝不套在 storage.get 回调里。
+    // Vela 对不存在的键可能既不 success 也不 fail（本项目第 4 次踩：
+    // countdown.js、hw_edit_id、course_preset_list）。首装时主题键恰不存在，
+    // 若把 seedDemo 嵌进 getTheme 回调，回调不触发则 demo 永远写不进去——
+    // 真机实证：清空 usr.db 后列表页为空态，就是这条链被挡住的后果。
+    homework.seedDemo(function() {
+      self.loadList()
+    })
+    // 兜底刷新（2026-12-10 真机实证）：首装时 demo 确实写进了 usr.db，但 save 的回调
+    // 在真机没有返回 → seedDemo 内部 finish/cb 不触发 → 列表停在早读的空态上。
+    // 判断依据：清 db 首进为「还没有作业」，杀掉应用重进（不删 db）4 条立刻都在。
+    // 时间与 seed 内部的 600ms 兜底错开一拍，保证首装首次进页面就能看到示例。
+    setTimeout(function() { self.loadList() }, 1400)
     store.getTheme(function(t, themeName) {
       self.theme = t
       self.isLight = (themeName === 'light' || themeName === 'warm')
       self.iconTheme = self.isLight ? 'light' : 'dark'
-      // 首次安装先补示例数据再读列表：callback 恒回调（内部 600ms 兜底），
-      // 不回调就别指望 loadList 会被触发
-      homework.seedDemo(function() {
-        self.loadList()
-      })
+      // 主题晚到时再排一次，修正首帧可能用了默认配色
+      self.loadList()
     })
   },
 

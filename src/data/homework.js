@@ -243,12 +243,16 @@ var SEED_KEY = "homework.seeded.v1"
 // 示例覆盖三种典型状态：今天且已完成 / 明天 / 本周五 / 下周一，
 // 这样列表页一进来就能看到四档配色与「待完成 / 已完成」两个分组，
 // 而不是只看到一片同色的假数据。日期用相对计算，装多久都不会变成「超99天」。
+//
+// 标题硬约束：≤6 字。列表卡片可用宽约 168px、字号 28，单行只容得下 6 字；
+// 7 字起会被省略号截断，而 ev-six 明令禁止省略号。原「数学卷子第三单元」8 字
+// 曾让首屏出现「数学卷子第…」，故压成「数学第三单元」——信息不丢、长度合规。
 function buildDemo() {
   var now = Date.now()
   return [
     { id: newId(), title: "物理实验报告", subject: "物理", due: dayOffsetStr(0),
       done: true, doneAt: now, createdAt: now - 7200000 },
-    { id: newId(), title: "数学卷子第三单元", subject: "数学", due: dayOffsetStr(1),
+    { id: newId(), title: "数学第三单元", subject: "数学", due: dayOffsetStr(1),
       done: false, doneAt: 0, createdAt: now - 5400000 },
     { id: newId(), title: "英语单词背诵", subject: "英语", due: nearWeekdayStr(5),
       done: false, doneAt: 0, createdAt: now - 3600000 },
