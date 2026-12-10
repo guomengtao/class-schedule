@@ -89,7 +89,11 @@ export default {
       self.theme = t
       self.isLight = (themeName === 'light' || themeName === 'warm')
       self.iconTheme = self.isLight ? 'light' : 'dark'
-      self.loadList()
+      // 首次安装先补示例数据再读列表：callback 恒回调（内部 600ms 兜底），
+      // 不回调就别指望 loadList 会被触发
+      homework.seedDemo(function() {
+        self.loadList()
+      })
     })
   },
 

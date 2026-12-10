@@ -234,6 +234,72 @@ function save(items, cb) {
   })
 }
 
+// ---- 首次安装示例数据（2026-12-10） ----
+// 标记键刻意独立于 homework.v1：用户可能把示例条目全删掉，而「删空」不等于
+// 「没安装过」—— 没有标记键，每次进列表页都会把 demo 补回来，删都删不掉。
+// 写入顺序先标记后数据：中途失败时宁可少一份示例，也不要重复补。
+var SEED_KEY = "homework.seeded.v1"
+
+// 示例覆盖三种典型状态：今天且已完成 / 明天 / 本周五 / 下周一，
+// 这样列表页一进来就能看到四档配色与「待完成 / 已完成」两个分组，
+// 而不是只看到一片同色的假数据。日期用相对计算，装多久都不会变成「超99天」。
+function buildDemo() {
+  var now = Date.now()
+  return [
+    { id: newId(), title: "物理实验报告", subject: "物理", due: dayOffsetStr(0),
+      done: true, doneAt: now, createdAt: now - 7200000 },
+    { id: newId(), title: "数学卷子第三单元", subject: "数学", due: dayOffsetStr(1),
+      done: false, doneAt: 0, createdAt: now - 5400000 },
+    { id: newId(), title: "英语单词背诵", subject: "英语", due: nearWeekdayStr(5),
+      done: false, doneAt: 0, createdAt: now - 3600000 },
+    { id: newId(), title: "语文作文一篇", subject: "语文", due: nextWeekdayStr(1),
+      done: false, doneAt: 0, createdAt: now - 1800000 }
+  ]
+}
+
+// 只在列表页 onInit 调。callback 保证恰好被调用一次（最长等 600ms）：
+// Vela 在键不存在时可能既不 success 也不 fail（countdown.js、hw_edit_id 两次实证），
+// 不能把「读标记键」当作异步链的唯一入口。
+function seedDemo(cb) {
+  var finished = false
+  var started = false
+
+  function finish() {
+    if (finished) return
+    finished = true
+    if (cb) cb()
+  }
+
+  function start() {
+    // finished 必须一起判：标记键读取成功（已有 seeded）后会先 finish，
+    // 此时 600ms 兜底仍会到点触发，若不拦就会在「用户删空作业」时又补一次 demo
+    if (started || finished) return
+    started = true
+    load(function(res) {
+      var items = (res && res.items) ? res.items : []
+      if (items.length > 0) {
+        finish()
+        return
+      }
+      var demo = buildDemo()
+      storage.set({ key: SEED_KEY, value: "1", success: function() {}, fail: function() {} })
+      save(demo, finish)
+    })
+  }
+
+  storage.get({
+    key: SEED_KEY,
+    success: function(v) {
+      if (v) finish()
+      else start()
+    },
+    fail: function() {
+      start()
+    }
+  })
+  setTimeout(start, 600)
+}
+
 module.exports = {
   KEY: KEY,
   WEEK_CN: WEEK_CN,
@@ -254,5 +320,8 @@ module.exports = {
   sortForDisplay: sortForDisplay,
   normalizeItem: normalizeItem,
   load: load,
-  save: save
+  save: save,
+  SEED_KEY: SEED_KEY,
+  buildDemo: buildDemo,
+  seedDemo: seedDemo
 }
