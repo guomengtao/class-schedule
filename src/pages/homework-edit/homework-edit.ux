@@ -168,6 +168,12 @@ export default {
 
   bootstrap() {
     var self = this
+    // 2026-12-10 兜底：先按「新建态」初始化一次，再读 hw_edit_id。
+    // 根因：原实现只在 storage.get 的 success/fail 回调里调 startNew/loadItem，
+    // 而 Vela 在键不存在时可能既不成功也不失败（countdown.js 记录过同类坑），
+    // 真机表现为「截止」行整片空白、dueDisplay/remainText 均未渲染。
+    // 先无条件 startNew 后，即使回调不来，页面也是可用的新建态（默认今天）。
+    self.startNew()
     storage.get({
       key: "hw_edit_id",
       success: function(id) {
