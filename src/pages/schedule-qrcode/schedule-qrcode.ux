@@ -2,12 +2,11 @@
 <import name="pro-card" src="../../components/pro-card"></import>
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">导出</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">导出</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <div class="subtitle-section" style="background-color: {{ theme.card }}">

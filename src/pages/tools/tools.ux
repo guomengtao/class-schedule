@@ -2,12 +2,11 @@
   <div class="page" style="background-color: {{ theme.bg }}">
     <scroll class="tools-scroll" scroll-y="{{true}}">
     <div class="page-body">
-    <div class="back-header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" onclick="goBack" style="background-color: {{ theme.card }}"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.title }}</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ t.title }}</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <!-- 行标签一律 ≤4 字：页面 padding 12 + 卡片 padding 8 后可用 152px，
@@ -146,6 +145,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 .page {
   flex-direction: column;
   width: 100%;
@@ -166,39 +166,10 @@ export default {
   padding: 44px 12px 12px 12px;
 }
 
-.back-header {
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 10px;
-}
 
-.back-btn-wrapper {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 22px;
-  height: 22px;
-}
 
-.header-title {
-  flex: 1;
-  font-size: 28px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 36px;
-}
 
-.header-placeholder {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
 
 .section {
   width: 100%;

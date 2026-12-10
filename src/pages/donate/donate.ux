@@ -1,12 +1,11 @@
 <template>
   <div class="page-root" style="background-color: {{ theme.bg }}">
 
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">打赏</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">打赏</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <!-- 二维码放大到可用宽度 100% 后，三张卡片总高远超屏幕，需要纵向滚动才能全部看到 -->
@@ -132,9 +131,6 @@ export default {
 <style>
 @import '../../common/header.css';
 
-.header-title {
-  flex: 1; font-size: 28px; font-weight: bold; text-align: center; line-height: 36px; lines: 1;
-}
 
 .page-root {
   flex-direction: column;

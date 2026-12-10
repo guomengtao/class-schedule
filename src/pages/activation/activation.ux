@@ -1,12 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <!-- header: 不放 header-placeholder（它是标题被挤成「高...」的元凶），标题 flex:1 不设 lines 限制 -->
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">高级版</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">高级版</text>
-        <div class="header-placeholder"></div>
     </div>
 
     <!-- 已激活才配用 44px 裸大字（状态就是这页对他的全部内容）；
@@ -167,6 +166,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 /* 位置是硬约束（宽度），行高是弹性约束（高度）。
    行高一路上调到 1.36~1.42 换呼吸感；字号一档没降。
    内容宽 168px = 6 位置 @28px = 7 位置 @24px。 */
@@ -177,42 +177,11 @@ export default {
   height: 100%;
 }
 
-.header {
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  height: 36px;
-  margin-bottom: 12px;
-}
 
-.back-btn-wrapper {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 22px;
-  height: 22px;
-}
 
 /* 不设 lines / text-overflow，标题靠 flex 吃满剩余宽度 */
-.header-title {
-  flex: 1;
-  font-size: 28px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 36px;
-}
 
-.header-placeholder {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
 
 
 /* 未激活态的单行状态：24px 一行，替代原来 44+34 的两行大字，
