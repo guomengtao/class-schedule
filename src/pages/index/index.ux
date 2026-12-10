@@ -520,6 +520,7 @@ export default {
   onInit() {
     var self = this
     indexInstance = self
+    self.setLang("zh-CN")   // 同步先行：cs_locale 缺失时不至于让 idx 长期 undefined
     self.applyLang()
     self.isCapsule = isCapsuleScreen
     self.isCircle = isCircleScreen
@@ -559,19 +560,30 @@ export default {
 
     database.init(function() {
       database.getAllCourses(function(schedule) {
-        if (self.loadTimeout) clearTimeout(self.loadTimeout)
-        self.schedule = schedule
-        self.applyFontSizes()
-        self.initAllModules()
-        // 方案 H11：数据就绪后立即算一次状态条，不等 60s 定时器（首屏完整）
-        if (self.startStatusTimer && typeof self.startStatusTimer === 'function') {
-          try { self.startStatusTimer() } catch (e) {}
+        // 2026-12-10：clearTimeout 必须在可能抛错的代码「之后」，否则一旦下面
+        // applyFontSizes / initAllModules 抛错，8s 兜底已被取消，页面会永久停在
+        // 不完整状态（只剩默认底色），且不再有任何兜底把 isLoading 复位。
+        try {
+          self.schedule = schedule
+          self.applyFontSizes()
+          self.initAllModules()
+          // 方案 H11：数据就绪后立即算一次状态条，不等 60s 定时器（首屏完整）
+          if (self.startStatusTimer && typeof self.startStatusTimer === 'function') {
+            try { self.startStatusTimer() } catch (e) {}
+          }
+          self.initialized = true
+          self.skipNextShow = false
+          self.isLoading = false
+          self.loadError = false
+          if (self.loadTimeout) clearTimeout(self.loadTimeout)
+          try { self.$forceUpdate() } catch (e) {}
+        } catch (err) {
+          console.error("[index] init failed: " + (err && err.message ? err.message : err))
+          if (self.loadTimeout) clearTimeout(self.loadTimeout)
+          self.isLoading = false
+          self.loadError = true
+          try { self.$forceUpdate() } catch (e) {}
         }
-        self.initialized = true
-        self.skipNextShow = false
-        self.isLoading = false
-        self.loadError = false
-        try { self.$forceUpdate() } catch (e) {}
       })
     })
   },
@@ -1040,6 +1052,12 @@ export default {
   flex-direction: column;
   width: 100%;
   height: 100%;
+  /* 2026-12-10 兜底背景（判别实验）：模板根节点 style 是「静态 pagePad + 动态 theme.bg」
+     混拼 `style="{{ pagePad }}background-color: {{ theme.bg }}"`。若 Vela 不支持这种
+     静态串与绑定混拼，整条 style 失效 → 根节点拿不到背景色（白底），而 theme.text
+     恰是 #ffffff → 白字白底，肉眼就是「首页纯白、连 header 都没有」。
+     给同值兜底后背景不再依赖 style 绑定；若图像出现文字即证实该假设。 */
+  background-color: #1a1a2e;
   /* 2026-11-01 兜底改造：基础样式直接取胶囊屏（手环）数值。
      原因见 docs/首页-真机与截图不一致-根因分析.md：真机上
      shape: pill-shaped 那条媒体查询可能整条不生效，此前基础值 44px 顶部内距
