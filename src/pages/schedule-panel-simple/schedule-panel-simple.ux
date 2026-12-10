@@ -14,13 +14,12 @@
      数据与计算逻辑未变：仍是 database.getAllCourses + 当日筛选 + 分钟级 tick。 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" style="display: {{ isRoot ? 'none' : 'flex' }}; background-color: {{ theme.card }}"
-           onclick="goBack">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="display: {{ isRoot ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.textSecondary }}">简易</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.textSecondary }}">简易</text>
-      <div class="header-placeholder" style="display: {{ isRoot ? 'none' : 'flex' }}"></div>
+      <text class="hdr-plain" style="display: {{ isRoot ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">简易</text>
     </div>
 
     <text class="today-title" style="color: {{ theme.accent }}">{{ todayTitle }}</text>
@@ -244,6 +243,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 /* 纵向预算（192×490 胶囊屏）：
    顶 44 + 头部 30 + 日期 34 + 间距 6 + 列表(8+5×56+8) + 底 12 = 430px
    末行底边 y≈410，仍在安全线 y=438 以上（y>438 后内容宽不足 168px，会被圆弧挤压）。 */

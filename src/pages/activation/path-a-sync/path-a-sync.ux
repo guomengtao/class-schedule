@@ -1,11 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <!-- 标题 4 字 @30px 承担「安卓」这一路径信息，正文因此不必再写「安卓」 -->
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">安卓</text>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">安卓</text>
     </div>
 
     <text class="progress" style="color: {{ theme.accent }}">第1步 共2步</text>
@@ -79,6 +79,7 @@ export default {
 </script>
 
 <style>
+@import '../../../common/header.css';
 /* ev-six：字号只用 30/28/24；横向 padding 页面 10、卡片 8。
    高度预算：header 46 + 进度 38 + 说明 40 + 二维码 198 + 终态卡 93 = 415 / 434 */
 .page {
@@ -88,36 +89,10 @@ export default {
   height: 100%;
 }
 
-.header {
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  height: 40px;
-  margin-bottom: 6px;
-}
 
-.back-btn-wrapper {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 20px;
-  height: 20px;
-}
 
 /* 4 字 @30 = 120px，header 可用 132px */
-.header-title {
-  flex: 1;
-  font-size: 30px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 40px;
-}
 
 .progress {
   font-size: 24px;
@@ -194,25 +169,9 @@ export default {
     padding: 24px 12px 20px 12px;
   }
 
-  .header {
-    height: 38px;
-  }
 
-  .back-btn-wrapper {
-    width: 30px;
-    height: 30px;
-    border-radius: 18px;
-  }
 
-  .back-btn-icon {
-    width: 18px;
-    height: 18px;
-  }
 
-  .header-title {
-    font-size: 24px;
-    line-height: 32px;
-  }
 }
 
 @media (shape: circle) {

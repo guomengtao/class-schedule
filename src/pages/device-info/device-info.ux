@@ -2,13 +2,12 @@
   <div class="page" style="background-color: {{ theme.bg }}">
     <scroll class="di-scroll" scroll-y="{{true}}">
       <div class="page-body">
-        <div class="header">
-          <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-            <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-          </div>
-          <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">设备</text>
-          <div class="header-placeholder"></div>
-        </div>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">设备</text>
+      </div>
+    </div>
 
         <div class="loading" if="{{ loading }}" style="background-color: {{ theme.card }}">
           <text class="loading-icon">⬡</text>

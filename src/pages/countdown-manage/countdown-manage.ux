@@ -1,13 +1,10 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">倒数日</text>
       </div>
-      <!-- 标题同样可点返回：手环屏小，返回热区越大越好，
-           且用户直觉就是「点标题回上级」（2026-10-21 全站规则） -->
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">倒数日</text>
-        <div class="header-placeholder"></div>
     </div>
 
     <!-- 工具栏（2026-10-21 规则 §8.4 砍内容）：原来三个元素「共N条 / 排序 / 清空」
@@ -246,31 +243,10 @@ export default {
 /* 头部：胶囊屏只有一行、横向极窄（192 − 24 留白 = 168）。
    铁律：头部只放「返回 + 标题」，任何操作按钮一律不准进头部（见
    docs/胶囊屏UI规范与模拟器快速迭代-20261018.md）。新增入口下沉到列表底部整行按钮。 */
-.header {
-  height: 34px;
-  margin-bottom: 8px;
-}
 
-.back-btn-wrapper {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-}
 
-.back-btn-icon {
-  width: 22px;
-  height: 22px;
-}
 
-.header-title {
-  font-size: 28px;
-  line-height: 36px; text-align: center;}
 
-.header-placeholder {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
 
 
 .page {

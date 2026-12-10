@@ -18,13 +18,12 @@
     <scroll class="page-scroll" scroll-y="{{ true }}">
       <div class="page-body">
         <!-- 头部固定 3 元素：返回键 30 + 居中标题（≤3 字）+ 等宽占位 30 -->
-        <div class="header">
-          <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-            <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-          </div>
-          <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ sp.title }}</text>
-          <div class="header-placeholder"></div>
-        </div>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ sp.title }}</text>
+      </div>
+    </div>
 
         <!-- 单张卡承载 8 个栏目：整块成组，比一串散落的链接干净；行与行靠 44px 行距分层 -->
         <div class="section" style="background-color: {{ theme.card }}">
@@ -116,6 +115,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 .page {
   flex-direction: column;
   width: 100%;
@@ -135,30 +135,11 @@ export default {
   padding: 38px 12px 4px 12px;
 }
 
-.header {
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 6px;
-}
 
-.back-btn-wrapper {
-  width: 30px; height: 30px; border-radius: 8px; justify-content: center; align-items: center; flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 22px; height: 22px;
-}
 
 /* 标题可用宽 = 192 − 12×2 − 30 − 30 = 108px；2 字 @28 = 75px，余 33px。 */
-.header-title {
-  flex: 1; font-size: 28px; font-weight: bold; text-align: center; line-height: 36px; lines: 1;
-}
 
-.header-placeholder {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
 
 /* 卡片左右 padding 8px（≤8 合规）：行内可用 152px，4 字 @28 = 149px，余 3px。 */
 .section {

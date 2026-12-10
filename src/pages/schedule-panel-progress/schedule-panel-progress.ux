@@ -1,12 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="back-header">
-      <div class="back-btn-wrapper" onclick="goBack"
-           style="background-color: {{ theme.card }}; display: {{ isRoot ? 'none' : 'flex' }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="display: {{ isRoot ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.textSecondary }}">{{ headerText }}</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.textSecondary }}">{{ headerText }}</text>
-      <div class="header-placeholder" style="display: {{ isRoot ? 'none' : 'flex' }}"></div>
+      <text class="hdr-plain" style="display: {{ isRoot ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">{{ headerText }}</text>
     </div>
 
     <!-- 上下各一个弹性占位：内容块在「头部以下、时钟以上」这段安全区里垂直居中，
@@ -291,6 +290,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 /* 上下留白不对称是胶囊屏几何决定的：顶部 44 让开状态区，底部 52 让开
    胶囊圆弧（圆心在 y=394、R=96，y>440 后右侧已放不下右对齐的定宽文本）。 */
 .page {

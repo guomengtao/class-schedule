@@ -1,11 +1,10 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">自定义</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">自定义</text>
-        <div class="header-placeholder"></div>
     </div>
 
     <scroll class="page-scroll" scroll-y="{{true}}">
@@ -364,18 +363,7 @@ export default {
 
 /* 标题 5 个字：去掉右侧 48px 等宽占位并降到 24px，
    否则 header.css 的 lines:1 + ellipsis 会把它切成「自定…」 */
-.header-title {
-  flex: 1;
-  font-size: 28px;
-  line-height: 36px;
-  text-align: center;
-}
 
-.header-placeholder {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
 
 
 .page-scroll {

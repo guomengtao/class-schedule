@@ -1,12 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}; padding: {{ sz.page }}">
-    <div class="back-header" style="height: {{ sz.headerH }}">
-      <div class="back-btn-wrapper" onclick="goBack"
-           style="background-color: {{ theme.card }}; display: {{ isRoot ? 'none' : 'flex' }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="display: {{ isRoot ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.textSecondary }}">剩余</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.textSecondary }}; font-size: {{ sz.title }}; line-height: {{ sz.titleLh }}">剩余</text>
-      <div class="header-placeholder" style="display: {{ isRoot ? 'none' : 'flex' }}"></div>
+      <text class="hdr-plain" style="display: {{ isRoot ? 'flex' : 'none' }}; color: {{ theme.textSecondary }}">剩余</text>
     </div>
 
     <!-- A 主信息：剩余节数（字号封顶 44，单位跟数字同排，省一行） -->
@@ -320,6 +319,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 .page {
   flex-direction: column;
   width: 100%;

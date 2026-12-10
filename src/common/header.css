@@ -208,6 +208,18 @@
   line-height: 30px;
 }
 
+/* 面板页「根态」用：当面板被固定到首页、作为根页进入时（isRoot=true），
+ * 没有「上一页」可返回，胶囊整颗隐藏，只留一行居中裸标题（方案 A，2026-12-10）。
+ * 与 .hdr-pill 并存于同一 .hdr 容器内，靠 display 绑定二选一，
+ * 不用 if —— 事故案例 11：多兄弟节点 if 会整页白屏。 */
+.hdr-plain {
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 34px;
+  lines: 1;
+  text-align: center;
+}
+
 /* 大屏放大：命中则更舒展，不命中也只是按手环档显示，可用性不受影响 */
 @media screen and (shape: rect), (shape: circle) {
   .hdr-pill {

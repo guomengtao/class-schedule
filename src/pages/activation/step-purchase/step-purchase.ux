@@ -1,11 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <!-- 标题 2 字 @30：原「购买兑换码」5 字 @24 在 header 132px 里只能压字号 -->
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">购买</text>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">购买</text>
     </div>
 
     <text class="lead" style="color: {{ theme.textSecondary }}">扫码买兑换码</text>
@@ -82,6 +82,7 @@ export default {
 </script>
 
 <style>
+@import '../../../common/header.css';
 /* ev-six：字号只用 30/28/24；横向 padding 页面 10、卡片 8。
    高度预算：header 48 + 说明 42 + 二维码 196 + 提示 44 + 按钮 58 = 388 / 434 */
 .page {
@@ -91,35 +92,9 @@ export default {
   height: 100%;
 }
 
-.header {
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  height: 40px;
-  margin-bottom: 8px;
-}
 
-.back-btn-wrapper {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 20px;
-  height: 20px;
-}
 
-.header-title {
-  flex: 1;
-  font-size: 30px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 40px;
-}
 
 /* 7 字 @24 = 168px，正好满行 */
 .lead {
@@ -188,26 +163,9 @@ export default {
     padding: 24px 12px 20px 12px;
   }
 
-  .header {
-    height: 38px;
-    margin-bottom: 6px;
-  }
 
-  .back-btn-wrapper {
-    width: 30px;
-    height: 30px;
-    border-radius: 18px;
-  }
 
-  .back-btn-icon {
-    width: 18px;
-    height: 18px;
-  }
 
-  .header-title {
-    font-size: 24px;
-    line-height: 32px;
-  }
 }
 
 @media (shape: circle) {

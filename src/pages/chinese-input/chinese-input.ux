@@ -1,14 +1,11 @@
 <import name="input-method" src="../../components/InputMethod/InputMethod.ux"></import>
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ pageTitle }}</text>
       </div>
-      <!-- 标题即返回热区：flex:1 已铺满 header 中间整段（约 192-48-48=96 宽 × 48 高），
-           比左上角 32px 小图标好按得多，手环窄屏上尤其明显（2026-10-21 加） -->
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ pageTitle }}</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <div class="input-display" style="background-color: {{ theme.card }}; border-color: {{ theme.accent }}">
@@ -211,6 +208,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 .page {
   flex-direction: column;
   width: 100%;
@@ -218,33 +216,14 @@ export default {
   padding: 30px 0 0 0;
 }
 
-.header {
-  flex-direction: row;
-  align-items: center;
-  height: 48px;
-  margin-bottom: 8px;
-  padding: 0 4px;
-}
 
-.back-btn-wrapper {
-  width: 30px; height: 30px; border-radius: 8px; justify-content: center; align-items: center; flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 22px; height: 22px;
-}
 
 /* 标题同时是返回热区。字号从 26 降到 20：192 屏上 header 中间只剩
    192-8(padding)-36-36 ≈ 112px，26px 字号只够 3 字，「添加倒数日」会被
    截成「添加...」，用户点它返回时看不见完整标题。 */
-.header-title {
-  flex: 1; font-size: 28px; font-weight: bold; text-align: center; line-height: 36px; lines: 1;
-}
 
 /* 与左侧返回按钮等宽，否则标题会整体偏左；同宽才能真居中 */
-.header-placeholder {
-  width: 30px; height: 30px; flex-shrink: 0;
-}
 
 .input-display {
   flex-direction: row;

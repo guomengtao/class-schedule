@@ -2,12 +2,11 @@
   <div class="page" style="background-color: {{ theme.bg }}">
     <!-- ev-six 规则①②③：公共头部骨架，返回 30 + 居中标题 28 + 等宽占位 30，
          不放其他按钮；颜色一律走 theme 变量，不在页面里硬编码 hex。 -->
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">晚课</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">晚课</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <scroll class="body-scroll" scroll-y="{{ true }}">

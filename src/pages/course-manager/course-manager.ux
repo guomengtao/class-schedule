@@ -1,12 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <!-- 头部统一骨架（ev-six 规则①②③）：返回键 30 + 居中标题 28px + 等宽占位 30，不放其他按钮 -->
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ cm.title }}</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">{{ cm.title }}</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <!-- 操作行：左清空（有课时才显示）/ 右添加（常驻）。两键各 76/84 宽，中间留 8px 呼吸 -->
@@ -414,10 +413,6 @@ export default {
   height: 100%;
 }
 
-.header-placeholder {
-  width: 30px;
-  flex-shrink: 0;
-}
 
 /* ---- 操作行：清空 + 添加，同高 40px（≈返回键档） ---- */
 .action-bar {

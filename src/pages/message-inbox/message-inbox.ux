@@ -3,12 +3,11 @@
 
     <!-- ============ 管理模式：短语管理（点按展开式） ============ -->
     <block if="{{ manageMode }}">
-      <div class="back-header">
-        <div class="back-btn-wrapper" onclick="toggleManage" style="background-color: {{ theme.card }}">
-          <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+      <div class="hdr">
+        <div class="hdr-pill" onclick="toggleManage" style="background-color: {{ theme.card }}">
+          <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+          <text class="hdr-pill-t" style="color: {{ theme.text }}">短语</text>
         </div>
-        <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">短语</text>
-        <div class="header-placeholder"></div>
       </div>
 
       <scroll class="list-area">
@@ -41,12 +40,11 @@
 
     <!-- ============ 对话模式：气泡流 + 回复条 ============ -->
     <block if="{{ !manageMode }}">
-      <div class="back-header">
-        <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-          <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+      <div class="hdr">
+        <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+          <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+          <text class="hdr-pill-t" style="color: {{ theme.text }}">留言板</text>
         </div>
-        <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">留言板</text>
-        <div class="header-placeholder"></div>
       </div>
 
       <scroll class="list-area">
@@ -615,6 +613,7 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
 .page {
   flex-direction: column;
   width: 100%;
@@ -623,42 +622,13 @@ export default {
 }
 
 /* ---------- 顶栏 ---------- */
-.back-header {
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 10px;
-}
 
-.back-btn-wrapper {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 22px;
-  height: 22px;
-}
 
 /* 2026-10-21 规则 §七：标题 18→24（页面标题档）。
    192 宽内容区 164：返回钮 36 + 标题 + 管理钮 44 = 标题可用 84px，
    「留言板」3 字 ×24 = 72 ✔。为此返回钮 40→36、管理钮 52→44（「管理」2 字 ×20 = 40） */
-.header-title {
-  flex: 1;
-  font-size: 28px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 36px;
-}
 
-.header-placeholder {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
 
 /* 原头部「管理」入口的内容区容器：右对齐一行，不占标题空间 */
 .manage-bar {

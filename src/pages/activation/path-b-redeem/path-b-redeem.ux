@@ -1,11 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <!-- 标题 3 字 @30px：原「获取激活码」5 字只能压到 24px，比说明行（28px）还小，层级倒挂 -->
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">激活码</text>
       </div>
-      <text class="header-title" style="color: {{ theme.text }}">激活码</text>
     </div>
 
     <!-- 「第1步 共3步」：本路径用户手里已有 4 位兑换码，第一步是拿到设备ID，不是扫码 -->
@@ -145,6 +145,7 @@ export default {
 </script>
 
 <style>
+@import '../../../common/header.css';
 /* ev-six：字号只用 30/28/24，横向 padding 页面 10、卡片 8，留白从行高与纵向 padding 买。
    高度预算：header 44 + 进度 36 + 说明 42 + ID 58 + 二维码 154 + 按钮 58 ≈ 392 / 434
    （2026-11-04：二维码 152→120 并加一行小字说明，净省 30px，给手输主路径留裕量） */
@@ -155,36 +156,10 @@ export default {
   height: 100%;
 }
 
-.header {
-  flex-direction: row;
-  width: 100%;
-  align-items: center;
-  height: 40px;
-  margin-bottom: 4px;
-}
 
-.back-btn-wrapper {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
 
-.back-btn-icon {
-  width: 20px;
-  height: 20px;
-}
 
 /* 3 字 @30 = 90px，header 可用 132px，宽裕 */
-.header-title {
-  flex: 1;
-  font-size: 30px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 40px;
-}
 
 .progress {
   font-size: 24px;
@@ -278,26 +253,9 @@ export default {
     padding: 24px 12px 20px 12px;
   }
 
-  .header {
-    height: 38px;
-    margin-bottom: 2px;
-  }
 
-  .back-btn-wrapper {
-    width: 30px;
-    height: 30px;
-    border-radius: 18px;
-  }
 
-  .back-btn-icon {
-    width: 18px;
-    height: 18px;
-  }
 
-  .header-title {
-    font-size: 24px;
-    line-height: 32px;
-  }
 }
 
 @media (shape: circle) {

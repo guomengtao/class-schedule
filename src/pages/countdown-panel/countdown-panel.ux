@@ -10,12 +10,12 @@
      数据口径：只显示 enabled=true 的条目 —— 这正是编辑页「首页显示」开关的消费者。 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="back-header">
-      <div if="{{ !isRoot }}" class="back-btn-wrapper" onclick="backClick" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="backClick" style="display: {{ isRoot ? 'none' : 'flex' }}; background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">倒数日</text>
       </div>
-      <text class="header-title" onclick="backClick" style="color: {{ theme.text }}">倒数日</text>
-      <div if="{{ !isRoot }}" class="header-placeholder"></div>
+      <text class="hdr-plain" style="display: {{ isRoot ? 'flex' : 'none' }}; color: {{ theme.text }}">倒数日</text>
     </div>
 
     <scroll class="list-area" scroll-y="{{ true }}">

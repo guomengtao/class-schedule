@@ -1,12 +1,11 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <!-- 返回键固定：放 scroll 外，长历史滚动时不被带走 -->
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">信息</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">信息</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <scroll class="page-scroll" scroll-y="{{true}}">
@@ -237,10 +236,6 @@ export default {
 }
 
 /* 公共 header.css 的 pill 档已是 24px，这里只钉住 base 档不回落 */
-.header-title {
-  font-size: 28px;
-  font-weight: bold;
-}
 
 /* 本页滚动容器：缺此定义会导致 scroll 无高度约束、正文整体不渲染 */
 .page-scroll {
@@ -340,10 +335,6 @@ export default {
     padding: 30px 12px 22px 12px;
   }
 
-  .header-title {
-    font-size: 24px;
-    line-height: 32px;
-  }
 }
 
 @media (shape: rect) {

@@ -1,14 +1,12 @@
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
     <scroll class="page-scroll" scroll-y="{{true}}">
-      <div class="header">
-        <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-          <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
-        </div>
-        <!-- 标题 3 字 @28px：公共 header.css 的 18px 低于 ev-six 24px 下限，本页覆盖 -->
-        <text class="header-title" onclick="goBack" style="font-size: {{ verifySuccess ? '24px' : '28px' }}; color: {{ verifySuccess ? theme.accent : theme.text }}">{{ verifySuccess ? '激活成功' : '激活码' }}</text>
-        <div class="header-placeholder"></div>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ verifySuccess ? theme.accent : theme.text }}">{{ verifySuccess ? '激活成功' : '激活码' }}</text>
       </div>
+    </div>
 
       <!-- 5 字上限：ev-six 规定 @24px 单行最多 5 个全角字（5×24×1.33≈160px / 容器 172px）。
            原「18位 · 从网页获取，不是4位兑换码」18 字必须压到 5 字，防误输靠下方 3×6 共 18 格
@@ -759,10 +757,6 @@ export default {
 }
 
 /* 标题 24px：与公共 header.css 手环档一致（ev-six 下限档，4 字 @24 = 96px） */
-.header-title {
-  font-size: 28px;
-  line-height: 36px;
-}
 
 /* 18 位提示：内容宽 172px，13 字须 ≤13px/字 → 18px 一行放不下（13×18=234），
    实测用 2 行布局：字号 20px、允许换行，高度预算 +56px 仍 <490 */
