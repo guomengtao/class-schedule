@@ -15,12 +15,11 @@
 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="header">
-      <div class="back-btn-wrapper" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">作业本</text>
       </div>
-      <text class="header-title" onclick="goBack" style="color: {{ theme.text }}">作业本</text>
-      <div class="header-placeholder"></div>
     </div>
 
     <text class="summary" style="color: {{ summaryColor }}; display: {{ summaryText ? 'flex' : 'none' }}">{{ summaryText }}</text>
@@ -28,7 +27,7 @@
     <scroll class="list-scroll" scroll-y="{{true}}">
       <div class="list-inner" for="{{ (idx, it) in list }}">
         <text class="group-label" style="color: {{ theme.textMuted }}; display: {{ it.showGroup ? 'flex' : 'none' }}">{{ it.groupLabel }}</text>
-        <div class="hw-card" onclick="openForm(it.id)" style="background-color: {{ it.cardBg }}">
+        <div class="hw-card" onclick="openForm(it.id)" style="background-color: {{ it.cardBg }}; height: {{ it.cardH }}px">
           <text class="hw-title" style="color: {{ it.titleColor }}">{{ it.title }}</text>
           <text class="hw-meta" style="color: {{ it.metaColor }}">{{ it.metaText }}</text>
         </div>
@@ -152,6 +151,9 @@ export default {
       prevGroup = it.groupKey
 
       it.metaText = this.metaOf(it, st)
+      // 标题按两行排：156px 内一行只放得下 4.19 个 28px 汉字，超了就折第二行，
+      // 卡片高度跟着从 94 长到 132（11 + 2×38 + 34 + 11），不写死 height。
+      it.cardH = this.titleP(it.title) > 4.19 ? 132 : 94
 
       // 三态只用底色区分（不用边框）：逾期暖底、今天强调底、其余卡片底
       if (st === "overdue") {
@@ -172,6 +174,20 @@ export default {
         it.cardBg = this.theme.card
       }
     }
+  },
+
+  // 标题占宽（P 单位）：汉字 1.0 / 数字字母 0.55 / 空格 0.3 / 其余全角 0.5。
+  // 用来判断标题会折成一行还是两行，进而决定卡片高度。
+  titleP(str) {
+    var s = str ? String(str) : ""
+    var p = 0
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i)
+      if (c === 32) p += 0.3
+      else if (c < 128) p += 0.55
+      else p += 1
+    }
+    return p
   },
 
   // 次级行 = 科目 + 状态，中间只用 8px 间距。
@@ -219,49 +235,16 @@ export default {
 </script>
 
 <style>
+@import '../../common/header.css';
+
+/* 页头改用设置页同款「‹ 标题」整体胶囊（.hdr / .hdr-pill 系列），
+   原三段式 .header / .back-btn-wrapper / .header-title / .header-placeholder
+   全部删除 —— 留着会同名类盖掉公共文件里的单类规则（quickapp 无 !important）。 */
 .page {
   width: 100%;
   height: 100%;
   flex-direction: column;
   padding: 32px 12px 16px 12px;
-}
-
-/* 页头：36px 高，返回键与占位等宽 30px，标题才不偏心（ev-six §3.1） */
-.header {
-  width: 100%;
-  height: 36px;
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.back-btn-wrapper {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.back-btn-icon {
-  width: 22px;
-  height: 22px;
-}
-
-.header-title {
-  flex: 1;
-  font-size: 24px;
-  font-weight: bold;
-  line-height: 32px;
-  text-align: center;
-  lines: 1;
-}
-
-.header-placeholder {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
 }
 
 /* 摘要：裸文一行，@24 最多 5 汉字（逾期 1 条 = 6.1P×32 = 103px） */
@@ -295,11 +278,11 @@ export default {
   lines: 1;
 }
 
-/* 卡片：上下 11px 免费留白，左右 6px（≤8px 红线），内容宽 156px
-   156px 放得下 4 个 28px 汉字（149px，余 7px） */
+/* 卡片高度按标题行数由脚本给出（1 行 94px / 2 行 132px），
+   不写死 height —— 写死会让两行标题溢出卡片或压掉次级行。
+   左右 6px（≤8px 红线）→ 内容宽 156px。 */
 .hw-card {
   width: 100%;
-  height: 94px;
   flex-direction: column;
   justify-content: center;
   border-radius: 14px;
@@ -307,12 +290,16 @@ export default {
   padding: 0 6px;
 }
 
+/* 标题允许两行：156px 一行放 4 个 28px 汉字（149px），6 字自然折成 4+2；
+   超过两行才出省略号 —— 这是本项目唯一放行「…」的位置（标题是用户输入，
+   不能像固定文案那样删字）。 */
 .hw-title {
   width: 100%;
   font-size: 28px;
   font-weight: bold;
   line-height: 38px;
-  lines: 1;
+  lines: 2;
+  text-overflow: ellipsis;
 }
 
 .hw-meta {
