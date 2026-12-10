@@ -238,7 +238,7 @@ function save(items, cb) {
 // 标记键刻意独立于 homework.v1：用户可能把示例条目全删掉，而「删空」不等于
 // 「没安装过」—— 没有标记键，每次进列表页都会把 demo 补回来，删都删不掉。
 // 写入顺序先标记后数据：中途失败时宁可少一份示例，也不要重复补。
-var SEED_KEY = "homework.seeded.v1"
+var SEED_KEY = "homework.seeded.v2"
 
 // 示例覆盖三种典型状态：今天且已完成 / 明天 / 本周五 / 下周一，
 // 这样列表页一进来就能看到四档配色与「待完成 / 已完成」两个分组，
@@ -250,13 +250,13 @@ var SEED_KEY = "homework.seeded.v1"
 function buildDemo() {
   var now = Date.now()
   return [
-    { id: newId(), title: "物理实验报告", subject: "物理", due: dayOffsetStr(0),
+    { id: newId(), title: "物理实验", subject: "物理", due: dayOffsetStr(0),
       done: true, doneAt: now, createdAt: now - 7200000 },
-    { id: newId(), title: "数学第三单元", subject: "数学", due: dayOffsetStr(1),
+    { id: newId(), title: "数学单元三", subject: "数学", due: dayOffsetStr(1),
       done: false, doneAt: 0, createdAt: now - 5400000 },
-    { id: newId(), title: "英语单词背诵", subject: "英语", due: nearWeekdayStr(5),
+    { id: newId(), title: "英语单词", subject: "英语", due: nearWeekdayStr(5),
       done: false, doneAt: 0, createdAt: now - 3600000 },
-    { id: newId(), title: "语文作文一篇", subject: "语文", due: nextWeekdayStr(1),
+    { id: newId(), title: "语文作文", subject: "语文", due: nextWeekdayStr(1),
       done: false, doneAt: 0, createdAt: now - 1800000 }
   ]
 }
