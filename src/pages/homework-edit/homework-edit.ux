@@ -109,8 +109,13 @@
         </div>
       </div>
 
-      <!-- 校验提示：固定一行，不占位（无错时 display none） -->
-      <text class="err-text" style="display: {{ errMsg ? 'flex' : 'none' }}; color: {{ theme.deleteText }}">{{ errMsg }}</text>
+      <!-- 校验提示：div 做状态条 + text 承载文字（ev-six 第 13 条）。
+           text 是行内元素，直接挂 display 绑定在 Vela 上可能被忽略，导致「请输入内容」
+           这类提示不出现、保存像点了没反应；外层一律 div（与 add-course 的 .tip-row 同构），
+           只绑 display 不绑 if。 -->
+      <div class="err-row" style="display: {{ errMsg ? 'flex' : 'none' }}">
+        <text class="err-text" style="color: {{ theme.deleteText }}">{{ errMsg }}</text>
+      </div>
     </scroll>
 
     <div class="footer">
@@ -706,13 +711,21 @@ export default {
   text-align: center;
 }
 
+.err-row {
+  width: 100%;
+  height: 28px;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .err-text {
   width: 100%;
   height: 28px;
   font-size: 24px;
   line-height: 28px;
   lines: 1;
-  flex-shrink: 0;
+  text-align: center;
 }
 
 .footer {
