@@ -177,6 +177,7 @@ const crypto = require("../../../lib/crypto.js")
 
 var ACTIVATION_URL = "https://app-auth.gudq.com/activate.html?deviceId="
 var AFDIAN_REDIRECT_URL = "https://app-auth.gudq.com/go/ev-timetable?deviceId="
+var PRODUCT_ID = "01"
 
 function doVibrate() {
   try {
@@ -673,7 +674,7 @@ export default {
 
     authStore.verifyMasterCode(code, deviceId, function(masterResult) {
       if (masterResult.success) {
-        authStore.markActivated(masterResult.duration, code, '', function(success) {
+        authStore.markActivatedV2(masterResult.duration, PRODUCT_ID, code, '', function(success) {
           if (success) {
             var d = masterResult.duration
             self.succeed(d > 0 ? ('有效期' + d + '天') : '永久有效')
@@ -703,6 +704,12 @@ export default {
       }
 
       var deviceIdLast4 = deviceId.substring(deviceId.length - 4)
+      // 产品编号校验：01-05 各自独立，A 产品的码不得在 B 产品激活（最小改动，UI 不变）
+      if (String(decrypted.productIdIndex) !== PRODUCT_ID) {
+        self.showError('产品不匹配')
+        return
+      }
+
       // 大小写不敏感比较：DEVICE_CHARSET 把 A-Z 与 a-z 当作两组不同字符，
       // 而设备端 UUID 只生成小写（utils/device-uuid.js: chars='0123456789abcdef'），
       // 生成端若做过大写归一，同一台设备就会被判成他人设备。与 app.ux:521 口径对齐。
@@ -723,7 +730,7 @@ export default {
         var isPermanent = months === 99
         var days = isPermanent ? -1 : months * 30
 
-        authStore.markActivated(days, code, decrypted.redeemCode, function(success) {
+        authStore.markActivatedV2(days, PRODUCT_ID, code, decrypted.redeemCode, function(success) {
           if (success) {
             authStore.saveUsedCode(code)
             authStore.saveUsedRedeemCode(decrypted.redeemCode)

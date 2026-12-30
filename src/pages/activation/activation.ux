@@ -149,8 +149,10 @@ export default {
     var api = require('../../data/activation-api.js')
     var uuid = require('../../utils/device-uuid.js')
     uuid.getLocalDeviceId(function (deviceId) {
-      api.checkStatus({ deviceId: deviceId, productId: '01' }, function (res) {
-        self.onlineTag = (res && res.reached && res.valid) ? ' · 已联网核验' : ''
+      authStore.getAuthData(function (st) {
+        api.checkStatus({ code: (st && st.code) || '', deviceId: deviceId, productId: '01' }, function (res) {
+          self.onlineTag = (res && res.reached && res.valid) ? ' · 已联网核验' : ''
+        })
       })
     })
   },
