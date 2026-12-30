@@ -12,7 +12,7 @@
          未激活压成一行小字：这页的重点是让他买，不是告诉他"你是标准版" -->
     <div class="status" if="{{ isActivated }}">
       <text class="status-main" style="color: {{ statusColor }}">{{ statusText }}</text>
-      <text class="status-sub" style="color: {{ theme.textSecondary }}">{{ statusSub }}</text>
+      <text class="status-sub" style="color: {{ theme.textSecondary }}">{{ statusSub }}{{ onlineTag }}</text>
     </div>
     <text class="status-hint" if="{{ !isActivated }}" style="color: {{ theme.textSecondary }}">当前：标准版</text>
 
@@ -80,6 +80,7 @@ export default {
     isActivated: false,
     statusText: '高级版',
     statusSub: '未激活',
+    onlineTag: '',
     statusColor: '#888899'
   },
 
@@ -107,6 +108,7 @@ export default {
   },
 
   loadStatus() {
+    this.checkOnline()
     var self = this
     try {
       authStore.getFullStatus(function(status) {
@@ -139,6 +141,18 @@ export default {
       self.statusText = '标准版'
       self.statusSub = '未激活'
     }
+  },
+
+  /* app-auth 联网激活状态核验：只读展示，不改本地授权（兼容存量离线激活）；弱网静默回退 */
+  checkOnline() {
+    var self = this
+    var api = require('../../data/activation-api.js')
+    var uuid = require('../../utils/device-uuid.js')
+    uuid.getLocalDeviceId(function (deviceId) {
+      api.checkStatus({ deviceId: deviceId, productId: '01' }, function (res) {
+        self.onlineTag = (res && res.reached && res.valid) ? ' · 已联网核验' : ''
+      })
+    })
   },
 
   goBack() {

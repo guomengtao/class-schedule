@@ -47,6 +47,9 @@
     },
     {
       "name": "system.battery"
+    },
+    {
+      "name": "system.fetch"
     }
   ],
   "permissions": [
